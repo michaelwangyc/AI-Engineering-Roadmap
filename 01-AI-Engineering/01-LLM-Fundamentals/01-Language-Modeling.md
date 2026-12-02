@@ -2,6 +2,8 @@
 
 [简体中文](01-Language-Modeling.CN.md) · [Chapter index](README.md) · [Roadmap](../../ROADMAP.md)
 
+[02 →](02-Tokenization.md)
+
 By the end, you should be able to score a continuation, explain how next-token training differs from generation, and build a baseline that makes those ideas observable.
 
 ## From text to a prediction
@@ -87,11 +89,13 @@ A table of counts works well for frequent adjacent pairs and is easy to inspect.
 
 ## Interview questions
 
-1. **What does an autoregressive LLM predict?** A conditional distribution over next-token IDs given the available prefix. Sequence probabilities follow by multiplying successive conditionals. Decoding chooses which continuation to produce.
-2. **Why does the target shift by one position?** Each row should predict the token that follows its input prefix. An unshifted objective can reward copying the visible token. A right shift in labels or slicing logits and labels must preserve the intended alignment.
-3. **How can you debug unusually low training loss?** Inspect an indexed input/target pair and verify the scored token count. With evaluation mode and dropout disabled, change a token strictly after a chosen row and check that the row's logits stay the same within numerical tolerance. A change suggests future information can reach that row.
-4. **Why use log-probabilities for long sequences?** Products of many small numbers can underflow. Log-probabilities add, which also gives a convenient decomposition into per-token errors.
-5. **Why can a fluent factual error receive high probability?** The objective rewards likely continuations under the learned distribution. A next-token probability measures plausibility under that model and prefix. Factual verification requires evidence about the claim.
+1. **What does an autoregressive LLM predict?**
+2. **Why does the target shift by one position?**
+3. **How can you debug unusually low training loss?**
+4. **Why use log-probabilities for long sequences?**
+5. **Why can a fluent factual error receive high probability?**
+
+[Answer key](Interview-Answers.md#lesson-01)
 
 ## Exit check
 

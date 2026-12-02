@@ -37,7 +37,7 @@
 
 ## LLM Fundamentals learning sequence
 
-Start with [LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/README.md) and [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md) ([简体中文](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.CN.md)). Use the chapter sequence to order the LLM material in Days 01–03. The day table describes planning targets. Pace the chapter using the entry check, practice and exit criteria.
+按 [LLM Fundamentals 英文章节目录](01-AI-Engineering/01-LLM-Fundamentals/README.md) 或 [中文目录](01-AI-Engineering/01-LLM-Fundamentals/README.CN.md) 学习全部 14 课。Day 01 完成 01–08（语言建模至 RoPE）；Day 02 完成 09–11（架构、输出层及对齐）；Day 03 完成 12–14（推理、[实验](01-AI-Engineering/01-LLM-Fundamentals/13-Implementation-Experiments.CN.md)及[限时面试](01-AI-Engineering/01-LLM-Fundamentals/14-Technical-Interview.CN.md)）。根据入门自测调整进度，结章时复现测试和实验，并用英文说明工程取舍。
 
 ## AgentForge
 

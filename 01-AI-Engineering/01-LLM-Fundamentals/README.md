@@ -1,5 +1,7 @@
 # LLM Fundamentals
 
+[English](README.md) | [简体中文](README.CN.md)
+
 [Repository home](../../README.md) · [30-day roadmap](../../ROADMAP.md) · [Curriculum standard](../../CURRICULUM_STANDARD.md)
 
 This chapter builds from token probabilities to the implementation and debugging of a causal language model. Start with basic algebra and Python. Each new chapter starts with its own diagnostic.
@@ -15,21 +17,23 @@ Try these entry prompts when starting this chapter. What does a causal language 
 
 ## Lesson sequence
 
-| Lesson | Topic |
-| --- | --- |
-| 01 | [Language Modeling & LLM Fundamentals](01-Language-Modeling.md) · [简体中文](01-Language-Modeling.CN.md) |
-| 02 | Tokenization |
-| 03 | Embedding |
-| 04 | Neural Networks & Forward Propagation |
-| 05 | Self-Attention & QKV |
-| 06 | Multi-Head Attention |
-| 07 | Transformer Block |
-| 08 | Positional Encoding & RoPE |
-| 09 | Modern LLM Architecture |
-| 10 | LM Head & Softmax |
-| 11 | LLM Training & Alignment |
-| 12 | LLM Inference & KV Cache |
-| 13 | Implementation & Experiments |
-| 14 | LLM Technical Interview |
+| Lesson | Topic | Translation |
+| --- | --- | --- |
+| 01 | [Language Modeling & LLM Fundamentals](01-Language-Modeling.md) | [简体中文](01-Language-Modeling.CN.md) |
+| 02 | [Tokenization](02-Tokenization.md) | [简体中文](02-Tokenization.CN.md) |
+| 03 | [Embedding](03-Embedding.md) | [简体中文](03-Embedding.CN.md) |
+| 04 | [Neural Networks & Forward Propagation](04-Neural-Networks.md) | [简体中文](04-Neural-Networks.CN.md) |
+| 05 | [Self-Attention & QKV](05-Self-Attention.md) | [简体中文](05-Self-Attention.CN.md) |
+| 06 | [Multi-Head Attention](06-Multi-Head-Attention.md) | [简体中文](06-Multi-Head-Attention.CN.md) |
+| 07 | [Transformer Block](07-Transformer-Block.md) | [简体中文](07-Transformer-Block.CN.md) |
+| 08 | [Positional Encoding & RoPE](08-Positional-Encoding-RoPE.md) | [简体中文](08-Positional-Encoding-RoPE.CN.md) |
+| 09 | [Modern LLM Architecture](09-Modern-LLM-Architecture.md) | [简体中文](09-Modern-LLM-Architecture.CN.md) |
+| 10 | [LM Head & Softmax](10-LM-Head-Softmax.md) | [简体中文](10-LM-Head-Softmax.CN.md) |
+| 11 | [LLM Training & Alignment](11-Training-Alignment.md) | [简体中文](11-Training-Alignment.CN.md) |
+| 12 | [LLM Inference & KV Cache](12-Inference-KV-Cache.md) | [简体中文](12-Inference-KV-Cache.CN.md) |
+| 13 | [Implementation & Experiments](13-Implementation-Experiments.md) | [简体中文](13-Implementation-Experiments.CN.md) |
+| 14 | [LLM Technical Interview](14-Technical-Interview.md) | [简体中文](14-Technical-Interview.CN.md) |
 
-Only Lesson 01 is published. Its [exit check](01-Language-Modeling.md#exit-check) ([中文版自测](01-Language-Modeling.CN.md#结课自测)) covers the probability model and the first lab. At chapter exit, also derive masked attention with shapes, implement and test it, and explain a reproducible decoding or caching experiment and its limitations.
+## Chapter exit
+
+Use the [shared lab and measured results](13-Implementation-Experiments.md), then complete the [timed interview](14-Technical-Interview.md) before opening the [answer key](Interview-Answers.md). Derive masked attention with tensor shapes, implement and test it, explain a reproducible cache experiment, and choose a model under a latency and cost budget. Keep assessment records private.
