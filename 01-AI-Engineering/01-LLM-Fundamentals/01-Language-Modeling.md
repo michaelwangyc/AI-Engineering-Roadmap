@@ -26,7 +26,7 @@ flowchart LR
 Recall that $`P(a,b)=P(a)P(b\mid a)`$, where the bar means “given.” Repeated application gives the chain rule. If $`x_1,\ldots,x_T`$ are the tokens after an implied start marker, then
 
 ```math
-p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t}).
+p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{\lt t}).
 ```
 
 Here $`\theta`$ denotes model parameters. Each conditional sums to one across the vocabulary. A continuation after a prompt uses the same product starting at its first new token, with the entire prompt in the initial prefix. Include an end marker when scoring a sequence that explicitly ends there.
@@ -52,7 +52,7 @@ During next-token training, text supplies its own labels. For `<BOS> i like tea 
 The sequence log-likelihood is the sum of the log-probabilities of the observed tokens, since the log of a product is a sum. Maximizing likelihood is equivalent to minimizing its negative. For $`N`$ scored tokens, mean negative log-likelihood is
 
 ```math
-L=-\frac{1}{N}\sum_{t=1}^{N}\ln p_\theta(x_t\mid x_{<t}).
+L=-\frac{1}{N}\sum_{t=1}^{N}\ln p_\theta(x_t\mid x_{\lt t}).
 ```
 
 For a one-hot target, cross-entropy selects exactly this negative log-probability per row. Training updates the weights to reduce the average loss. An actual evaluation averages across scored tokens rather than averaging per-sequence means equally when lengths differ. Padding should contribute neither loss nor scored-token count.

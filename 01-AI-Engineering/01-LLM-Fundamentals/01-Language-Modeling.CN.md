@@ -26,7 +26,7 @@ flowchart LR
 回顾 $`P(a,b)=P(a)P(b\mid a)`$，竖线表示“给定”。反复应用这个等式就得到概率链式法则（chain rule）。设 $`x_1,\ldots,x_T`$ 是隐含的序列开始标记之后的词元，则有
 
 ```math
-p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t}).
+p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{\lt t}).
 ```
 
 其中 $`\theta`$ 表示模型参数。对词表中所有候选词元求和，每一步的条件概率分布之和都为 1。为提示（prompt）之后的续写计算概率时，仍用同样的乘积，从第一个新增词元开始，并以完整提示作为初始前缀。如果要为明确在某处结束的序列计算概率，应把结束标记也计入。
@@ -52,7 +52,7 @@ p_i=\frac{\exp(z_i-m)}{\sum_j\exp(z_j-m)},\qquad m=\max_j z_j.
 乘积的对数等于对数之和，因此序列对数似然（sequence log-likelihood）等于观测词元的对数概率（log-probability）之和。最大化似然等价于最小化负对数似然。对 $`N`$ 个参与计分的词元，平均负对数似然（mean negative log-likelihood）为
 
 ```math
-L=-\frac{1}{N}\sum_{t=1}^{N}\ln p_\theta(x_t\mid x_{<t}).
+L=-\frac{1}{N}\sum_{t=1}^{N}\ln p_\theta(x_t\mid x_{\lt t}).
 ```
 
 当目标采用独热编码（one-hot encoding）时，每一行的交叉熵（cross-entropy）恰好等于目标词元的负对数概率。训练通过更新权重来降低平均损失（loss）。当序列长度不同时，实际评估应把所有参与计分的词元汇总求平均。先对各序列求均值再等权平均会改变词元的权重。填充（padding）既不应计入损失，也不应计入参与计分的词元数量。
