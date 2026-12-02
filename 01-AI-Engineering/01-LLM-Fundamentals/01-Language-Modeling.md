@@ -1,6 +1,6 @@
 # Lesson 01 — Language Modeling & LLM Fundamentals
 
-[Chapter index](README.md) · [Roadmap](../../ROADMAP.md)
+[简体中文](01-Language-Modeling.CN.md) · [Chapter index](README.md) · [Roadmap](../../ROADMAP.md)
 
 By the end, you should be able to score a continuation, explain how next-token training differs from generation, and build a baseline that makes those ideas observable.
 

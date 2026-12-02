@@ -37,7 +37,7 @@
 
 ## LLM Fundamentals learning sequence
 
-Start with [LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/README.md) and [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md). Use the chapter sequence to order the LLM material in Days 01–03. The day table describes planning targets. Pace the chapter using the entry check, practice and exit criteria.
+Start with [LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/README.md) and [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md) ([简体中文](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.CN.md)). Use the chapter sequence to order the LLM material in Days 01–03. The day table describes planning targets. Pace the chapter using the entry check, practice and exit criteria.
 
 ## AgentForge
 

@@ -5,4 +5,4 @@ A comprehensive learning roadmap and hands-on engineering repository covering AI
 
 - [AI Engineer roadmap](ROADMAP.md)
 - [LLM Fundamentals chapter](01-AI-Engineering/01-LLM-Fundamentals/README.md)
-- [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md)
+- [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md) · [简体中文](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.CN.md)

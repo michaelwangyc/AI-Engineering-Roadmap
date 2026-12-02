@@ -17,7 +17,7 @@ Try these entry prompts when starting this chapter. What does a causal language 
 
 | Lesson | Topic |
 | --- | --- |
-| 01 | [Language Modeling & LLM Fundamentals](01-Language-Modeling.md) |
+| 01 | [Language Modeling & LLM Fundamentals](01-Language-Modeling.md) · [简体中文](01-Language-Modeling.CN.md) |
 | 02 | Tokenization |
 | 03 | Embedding |
 | 04 | Neural Networks & Forward Propagation |
@@ -32,4 +32,4 @@ Try these entry prompts when starting this chapter. What does a causal language 
 | 13 | Implementation & Experiments |
 | 14 | LLM Technical Interview |
 
-Only Lesson 01 is published. Its [exit check](01-Language-Modeling.md#exit-check) covers the probability model and the first lab. At chapter exit, also derive masked attention with shapes, implement and test it, and explain a reproducible decoding or caching experiment and its limitations.
+Only Lesson 01 is published. Its [exit check](01-Language-Modeling.md#exit-check) ([中文版自测](01-Language-Modeling.CN.md#结课自测)) covers the probability model and the first lab. At chapter exit, also derive masked attention with shapes, implement and test it, and explain a reproducible decoding or caching experiment and its limitations.
