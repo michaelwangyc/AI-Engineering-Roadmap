@@ -35,6 +35,10 @@
 | 29 | 具体 JD 模拟面试 | 岗位差距、证据索引和复盘 |
 | 30 | 综合面试、答辩与验收 | 最终能力报告与未通过项 |
 
+## LLM Fundamentals learning sequence
+
+Start with [LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/README.md) and [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md). Use the chapter sequence to order the LLM material in Days 01–03. The day table describes planning targets. Pace the chapter using the entry check, practice and exit criteria.
+
 ## AgentForge
 
 从 Day 1 累积组件。项目研究在工具失败、上下文受限、模型随机性与权限约束下，如何提高任务成功率并控制成本。暂定任务为软件工程知识检索及调用受限模拟工具，Day 22 冻结数据和条件。对照为 Direct LLM、确定性工作流、基本 ReAct、成熟框架基础实现及 AgentForge。固定任务、模型、工具和预算，无法固定的变量记录在报告中。
