@@ -1,108 +1,155 @@
 # Lesson 01 — Language Modeling & LLM Fundamentals
 
-[简体中文](01-Language-Modeling.CN.md) · [Chapter index](README.md) · [Roadmap](../../ROADMAP.md)
+[简体中文](01-Language-Modeling.CN.md) · [Chapter index](README.md) · [Curriculum standard](../../CURRICULUM_STANDARD.md) · [Next — Tokenization](02-Tokenization.md)
 
-[02 →](02-Tokenization.md)
+## Overview
 
-By the end, you should be able to score a continuation, explain how next-token training differs from generation, and build a baseline that makes those ideas observable.
+A causal language model answers a small question repeatedly: given the tokens so far, which token could come next, and with what probability? This lesson builds a model that can answer that question with a few counts, then shows how a neural model uses the same probability interface. We will train on three short sentences and trace one continuation through scoring, evaluation, and generation.
 
-## From text to a prediction
+**Prerequisites.** You should be comfortable with fractions, sums, and Python lists and dictionaries. The lesson introduces conditional probability and uses natural logarithms. Recall that `exp(ln(x)) = x` for positive `x`, and that the log of a product is the sum of its logs. No neural-network library is needed for this lesson.
 
-A language model assigns probabilities to token sequences. A tokenizer turns text into tokens and maps them to integer IDs from a finite vocabulary. A token can represent a word, a fragment, a byte or a special marker. For the examples below we choose whitespace-separated words and use `<BOS>` and `<EOS>` as beginning and end markers.
+## Motivation
 
-A GPT-style causal LLM is a large neural language model. Its learned weights are numerical parameters shared across inputs. A forward pass maps prefix token IDs to a distribution over the next token. Each step conditions on the tokens available in its context window. The same text can have multiple plausible continuations, and adding tokens can change which ones are likely.
+Suppose a support assistant completes a fluent sentence with the wrong product name. To diagnose it, you need to distinguish three questions. Did the model assign more probability to the wrong token? Did the decoder choose it despite a better alternative? Did the evaluation reward the right behavior in the first place? Those questions point to different components: model scores, decoding policy, and test data. Tokens also determine what the model can see and what a token budget counts.
 
-~~~mermaid
-flowchart LR
-    A[Text] --> B[Tokenizer]
-    B --> C[Prefix token IDs]
-    C --> D[Model forward pass]
-    D --> E[Vocabulary logits]
-    E --> F[Probabilities]
-    F --> G[Choose a token]
-    G -->|Append and repeat| C
-~~~
+## Learning objectives
 
-## Score a sequence
+- Convert a prediction task into prefixes, candidate tokens, and next-token targets.
+- Factor a continuation probability and compute token-mean negative log-likelihood and perplexity.
+- Convert logits to probabilities and explain which row of a causal model scores which token.
+- Explain shifted training labels, causal masking, and how generation feeds its own outputs back into the model.
+- Reproduce the bigram baseline by hand and in Python, then show a case where its context assumption fails.
 
-Recall that $`P(a,b)=P(a)P(b\mid a)`$, where the bar means “given.” Repeated application gives the chain rule. If $`x_1,\ldots,x_T`$ are the tokens after an implied start marker, then
+## Lesson outline
+
+1. [Tokens and conditional probability](#1-tokens-and-conditional-probability) defines the events the model predicts and joins successive predictions into a sequence score.
+2. [Where the probabilities come from](#2-where-the-probabilities-come-from) estimates those conditionals from counts and then constructs them from neural logits.
+3. [Training and evaluation](#3-training-and-evaluation) turns observed text into labels and turns sequence scores into comparable metrics.
+4. [Generation](#4-generation) uses the same model outputs to choose new tokens instead of scoring a known target.
+5. [Integrated lab](#5-integrated-lab) puts all four ideas together in the repository’s runnable baseline.
+
+## 1. Tokens and conditional probability
+
+A **tokenizer** maps text to a sequence of integer IDs using a finite **vocabulary**. A token might represent a whole word, a fragment, a byte, or a special marker. IDs index entries in a table. Their numeric spacing carries no meaning, and their mapping must match the model. Here we split on whitespace, so `i like tea` becomes three tokens. We write their names in place of IDs. `<BOS>` is a start marker used as context and `<EOS>` is a prediction target that can end a sequence. Production tokenizers may split spaces, punctuation, and Chinese text very differently.
+
+A **prefix** is the available history for a prediction. A **conditional probability** such as $`P(\text{tea}\mid\text{i like})`$ is the chance assigned to `tea` given that prefix. Each possible next token has a nonnegative probability and the row sums to one. A new token changes the prefix, so the next row must be evaluated under the new condition. A **causal** language model uses past and present input positions to predict the next token. An **autoregressive** generator repeatedly uses its previously generated tokens as input.
+
+To derive a sequence score, start with $`P(b\mid a)=P(a,b)/P(a)`$ for $`P(a)>0`$. Rearrange and apply the identity once more to a third event: $`P(a,b,c)=P(a)P(b\mid a)P(c\mid a,b)`$. Repeating yields the chain rule, with an implicit start marker:
 
 ```math
 p_\theta(x_{1:T})=\prod_{t=1}^{T}p_\theta(x_t\mid x_{\lt t}).
 ```
 
-Here $`\theta`$ denotes model parameters. Each conditional sums to one across the vocabulary. A continuation after a prompt uses the same product starting at its first new token, with the entire prompt in the initial prefix. Include an end marker when scoring a sequence that explicitly ends there.
+The chain rule does not assume independence. For the continuation `tea <EOS>` after `i like`, the first factor conditions on `i like`, and the second on `i like tea`. If they are $`3/8`$ and $`3/7`$, the probability is $`9/56`$. The prompt is supplied, so its own probability contributes no factor. Including EOS scores the event that the continuation ends after `tea`. Omitting it scores the event that the next token is `tea`, allowing the text to continue.
 
-Suppose a toy model is given `i like` and assigns `tea` probability $`2/3`$ and `coffee` probability $`1/3`$. After `i like tea`, it assigns `<EOS>` probability $`5/8`$. The probability of the specific continuation `tea <EOS>` given that prompt is $`(2/3)(5/8)=5/12`$. Multiplying by the probability of the prompt itself would instead score the combined sequence from the start. Using the same distribution twice would ignore the effect of the new token.
+## 2. Where the probabilities come from
 
-## From logits to probabilities
+### A count model
 
-For a prefix, a neural model produces one score $`z_i`$ per vocabulary item. These scores are called logits. Softmax makes their exponentials sum to one after normalization.
+A **bigram** counts transitions from one token to the next. Its modeling assumption is that only the last token matters. Train on `i like tea` twice and `i like coffee` once, adding start and end boundaries to each sentence. After `like`, two of three observations are `tea`. The raw estimate $`2/3`$ comes from dividing the transition count by the total count of outgoing transitions. Any unobserved transition gets zero, which makes every sequence containing that transition impossible under the baseline.
 
-```math
-p_i=\frac{\exp(z_i-m)}{\sum_j\exp(z_j-m)},\qquad m=\max_j z_j.
-```
-
-The common factor $`\exp(-m)`$ cancels. Subtracting the maximum keeps the exponentials at most one and avoids overflow from large positive logits. For scores $`[\ln 2,0,0]`$, the relative weights are $`[2,1,1]`$, so the probabilities are $`[0.5,0.25,0.25]`$.
-
-To connect this to the architecture, take one sequence with $`T`$ input tokens, hidden width $`d`$ and vocabulary size $`V`$. Embeddings turn the IDs into vectors. Causal Transformer layers mix information from permitted positions and yield a hidden-state matrix $`H\in\mathbb{R}^{T\times d}`$. An output projection $`W\in\mathbb{R}^{d\times V}`$ gives logits $`Z=HW\in\mathbb{R}^{T\times V}`$, omitting a possible bias. Row $`t`$ scores candidates for the token **after** the input at position $`t`$. Softmax normalizes each row across the vocabulary.
-
-## Training and generation
-
-During next-token training, text supplies its own labels. For `<BOS> i like tea <EOS>` the input is `<BOS> i like tea` and the target is `i like tea <EOS>`. The row built from `<BOS> i like` is scored against `tea`. A causal mask prevents the row from using `tea` or any later token as input. With all true prefixes available, a Transformer can compute these rows in parallel. Using the observed prefix for each prediction is called **teacher forcing**.
-
-The sequence log-likelihood is the sum of the log-probabilities of the observed tokens, since the log of a product is a sum. Maximizing likelihood is equivalent to minimizing its negative. For $`N`$ scored tokens, mean negative log-likelihood is
-
-```math
-L=-\frac{1}{N}\sum_{t=1}^{N}\ln p_\theta(x_t\mid x_{\lt t}).
-```
-
-For a one-hot target, cross-entropy selects exactly this negative log-probability per row. Training updates the weights to reduce the average loss. An actual evaluation averages across scored tokens rather than averaging per-sequence means equally when lengths differ. Padding should contribute neither loss nor scored-token count.
-
-For `tea <EOS>` in the earlier example the two negative log-probabilities are about $`0.4055`$ and $`0.4700`$ nats, for mean loss $`0.4377`$. Perplexity is $`\exp(L)`$, about $`1.5492`$. It is the inverse geometric mean of the probabilities assigned to the targets. A uniform distribution over $`V`$ tokens gives perplexity $`V`$. Compare token-level perplexity under the same tokenization, evaluation data and scoring rules.
-
-During generation, choose a token from the final prefix row, append it, and repeat until a stop condition such as EOS or a token limit. Weights stay fixed. Greedy decoding chooses a maximum-probability token, while sampling draws a token according to a distribution. For instance, if a first branch has probability $`0.6`$ and its best ending has conditional probability $`0.5`$, its best complete path has probability $`0.30`$. A branch at $`0.4`$ with an ending at $`0.9`$ gives $`0.36`$. The best first step can lead to a worse complete sequence. During generation any earlier bad choice becomes part of the next prefix.
-
-## Lab — Train a bigram baseline
-
-Run [bigram.py](bigram.py) with Python 3.10 or later from this lesson's directory.
-
-~~~sh
-python3 bigram.py
-python3 -m unittest -v test_bigram
-~~~
-
-The baseline estimates the distribution using only the last token. If $`C(u,v)`$ counts observed transitions and $`V`$ counts possible next tokens (including EOS and excluding BOS), add-$`\alpha`$ smoothing gives
+**Add-alpha smoothing** gives each of the $`V`$ possible outcomes a positive pseudocount $`\alpha`$. Summing the adjusted counts adds $`\alpha V`$ to the denominator, so the resulting probabilities still sum to one:
 
 ```math
 p(v\mid u)=\frac{C(u,v)+\alpha}{\sum_w C(u,w)+\alpha V}.
 ```
 
-The corpus contains `i like tea` twice and `i like coffee` once. With $`\alpha=1`$, the count of `like → tea` is 2, the total after `like` is 3, and $`V=5`$. The resulting probability is $`3/8`$. The `tea → <EOS>` probability is $`3/7`$. These differ from the hand-picked probabilities in the theory example. The script scores the same two-token continuation given `i like` and generates greedily from that prompt. Greedy ties follow vocabulary order.
+Our predicted vocabulary is `<EOS>, coffee, i, like, tea`, so $`V=5`$. With $`\alpha=1`$, the row after `like` has adjusted counts $`[1,2,1,1,3]`$, which sum to 8. After `tea` the two observed transitions both end the sentence, giving EOS $`(2+1)/(2+5)=3/7`$. A row with no observations is uniform. This handles unseen transitions among known tokens. An unknown word still has no vocabulary entry. Increasing alpha pulls distributions toward uniform and assigns more mass to sparse events, including some implausible ones.
 
-A table of counts works well for frequent adjacent pairs and is easy to inspect. Its fixed context can collapse distinct intents into one distribution, and rare transitions are sensitive to the smoothing setting. A neural causal model can use a longer context and share statistical strength through learned representations. It requires more computation and makes individual predictions harder to trace to specific examples.
+### A neural model
 
-1. Implement the smoothing formula from memory. Verify that every row sums to one and that a known-vocabulary token with no observed transition still receives positive probability.
-2. Calculate the baseline's continuation probability and perplexity for `tea <EOS>` by hand, then compare against the script. Change $`\alpha`$ to $`0.1`$ and explain what happens to an unseen transition and to the confident prediction after `like`.
-3. Train on `i like tea` and `you like coffee`. Compare the distributions after `i like` and `you like` and explain the equality. Sketch a baseline using the last two tokens, and name a case where this creates a sparsity problem.
-4. Add a sampling decoder taking a seeded random generator. Test that the generated sequence stops at EOS or at the token limit. Inspect repeated draws from one fixed prefix before comparing full generated sequences.
+A neural language model computes scores from learned parameters. For one sequence of $`T`$ IDs, an **embedding** table supplies $`d`$ features per input position. A causal Transformer uses earlier positions to build contextual features, yielding $`H\in\mathbb{R}^{T\times d}`$. Its output projection (the **LM head**) multiplies each feature row by a weight matrix $`W\in\mathbb{R}^{d\times V}`$, giving $`Z=HW\in\mathbb{R}^{T\times V}`$ without bias. Row $`t`$ contains one score, or **logit**, for each candidate after input position $`t`$. Later lessons open up the Transformer itself. Here, treat it as a function transforming prefix IDs into that row.
 
-## Interview questions
+Logits can be negative and can sum to any value. Exponentiation gives positive weights, and dividing by their sum normalizes the row. Subtracting its largest finite logit $`m`$ multiplies every weight by the same factor $`e^{-m}`$, which cancels:
 
-1. **What does an autoregressive LLM predict?**
-2. **Why does the target shift by one position?**
-3. **How can you debug unusually low training loss?**
-4. **Why use log-probabilities for long sequences?**
-5. **Why can a fluent factual error receive high probability?**
+```math
+p_i=\frac{e^{z_i-m}}{\sum_j e^{z_j-m}},\qquad m=\max_j z_j.
+```
 
-[Answer key](Interview-Answers.md#lesson-01)
+For three candidates with logits $`[1000+\ln 2,1000,1000]`$, evaluating the original exponentials directly can overflow. Shift by $`1000+\ln 2`$ to get $`[0,-\ln 2,-\ln 2]`$ and weights $`[1,1/2,1/2]`$. Their sum is 2, giving probabilities $`[1/2,1/4,1/4]`$. For scoring in code, use a stable log-softmax or a cross-entropy routine that takes logits. Taking the log after rounding a tiny softmax probability to zero can lose a finite log score.
 
-## Exit check
+A longer prefix and shared learned representations let a neural model distinguish contexts such as `i like` and `you like` and transfer patterns across related inputs. Its context window is finite, training and inference cost more, and tracing a prediction to particular observations is harder than inspecting a count table. A likely next token can fit the surrounding language while expressing a factual error.
 
-Without the lesson open, factor a two-token continuation, compute its mean loss, and explain the input/target shift with a fresh three-word example. Run the lab tests and explain why two prefixes ending in the same word produce the same baseline predictions. Rework any missed item with a new example before moving to Lesson 02, which will examine how tokenizers choose the units that the model predicts. Later lessons derive attention, analyze the model head, and examine training and decoding in more depth.
+## 3. Training and evaluation
+
+### Constructing the training rows
+
+A causal model learns from text by using the next observed token as the label. The labels supply supervision without manual annotation, so this is **self-supervised learning**. Split `<BOS> i like tea <EOS>` into input `<BOS> i like tea` and target `i like tea <EOS>`.
+
+| Input position | Visible input prefix | Target |
+| --- | --- | --- |
+| 0 | `<BOS>` | `i` |
+| 1 | `<BOS> i` | `like` |
+| 2 | `<BOS> i like` | `tea` |
+| 3 | `<BOS> i like tea` | `<EOS>` |
+
+The full input can be processed in parallel, with a **causal mask** blocking positions to the right of each row. Thus row 2 cannot read `tea` at position 3. **Teacher forcing** uses the observed prefix for each row. Count training collects the observed transitions directly. Neural training computes gradients from the scored rows and updates weights. When using a model API, check where the label shift occurs, since shifting twice would score the wrong target.
+
+### Deriving the loss and perplexity
+
+Maximizing the product of target probabilities also maximizes its log because log is increasing. The log turns the product into a sum and prevents long products from underflowing during accumulation. Flip the sign to obtain a minimization objective and divide by the number $`N`$ of scored targets:
+
+```math
+L=-\frac{1}{N}\sum_{t\in S}\ln p_\theta(x_t\mid x_{\lt t}),\qquad N=|S|.
+```
+
+Here $`S`$ is the set of scored positions. For a row with target ID $`y`$, cross-entropy is $`-\sum_i q_i\ln p_i`$ where the label distribution $`q`$ puts all its mass on $`y`$. Only $`-\ln p_y`$ remains. For continuation-only evaluation, prompt tokens still supply context but are omitted from $`S`$. Omit padding from both loss and denominator. Across a dataset, sum losses and divide by the total number of scored tokens. Averaging sentence means would give each sentence equal weight even if one has ten times fewer targets.
+
+For `tea <EOS>` after `i like`, the losses are $`-\ln(3/8)\approx0.980829`$ and $`-\ln(3/7)\approx0.847298`$. Their mean is about $`0.914064`$ nats, the unit for natural logarithms. **Perplexity** is $`e^L=1/\sqrt{9/56}\approx2.494438`$, the reciprocal of the geometric mean target probability. If each row were uniform over five tokens, every target would have probability $`1/5`$ and perplexity would be 5. Compare perplexities on the same held-out data, tokenizer, and scoring rules, including boundary markers. This small training-set demonstration checks arithmetic. Held-out scoring estimates prediction quality on new text, and a separate task evaluation is needed for outcomes such as factual accuracy.
+
+## 4. Generation
+
+Inference uses fixed model parameters. To generate, compute the row following the prompt, choose a token, and append it to the prefix. Repeat until EOS or an external condition such as a token limit. A limit of one token after `i like` returns only `tea` under greedy decoding. A larger limit allows the next step, whose highest-probability token is EOS. The lab returns EOS explicitly and includes it in the limit.
+
+**Greedy decoding** picks the highest probability at each step. **Sampling** draws according to the next-token distribution, so it can choose `coffee` after `i like` with probability $`2/8`$ in our baseline. Consider a separate two-step example with first-token probabilities $`0.6`$ and $`0.4`$. If the best second-step probabilities under those branches are $`0.5`$ and $`0.9`$, their best two-token paths score $`0.30`$ and $`0.36`$. Greedy selects the first branch and never visits the second. In either strategy a wrong token can change every later prediction because generated prefixes replace the observed prefixes used in training and evaluation.
+
+## 5. Integrated lab
+
+Run these commands from this lesson’s directory with Python 3.10 or later. [Bigram implementation](bigram.py) · [Tests](test_bigram.py)
+
+```bash
+python3 bigram.py
+python3 -m unittest -v test_bigram
+```
+
+Follow the data through the code. The constructor splits each sentence and counts its boundary-to-boundary transitions. `distribution(["i", "like"])` selects the `like` row and assigns `tea` probability `0.375`. `log_probability` reads that entry, appends `tea`, reads the EOS entry of the new row, and sums their logs. The script exponentiates the sum for continuation probability and uses the two target tokens for the mean. `generate` uses those same rows for greedy choices. On ties it keeps the first candidate in the sorted vocabulary.
+
+```text
+Continuation probability: 0.160714
+Mean NLL: 0.914064 nats
+Perplexity: 2.494438
+Greedy continuation: tea <EOS>
+```
+
+Change alpha to 0.1 in a scratch session. After `like`, the unseen EOS transition falls from $`1/8`$ to $`0.1/3.5`$, while `tea` rises from $`3/8`$ to $`2.1/3.5`$. Then fit a new model on `i like tea` and `you like coffee`. Both two-word prefixes select the exact same `like` row, so both give each beverage $`2/8`$ with alpha 1 and a six-token vocabulary. A model with two tokens of history could separate the two cases, at the cost of fewer observations per history. As an extension, implement sampling with a seeded random generator and check normalization, empirical frequencies at a fixed prefix, EOS handling, and the token budget separately.
+
+## Final summary
+
+Tokenization defines the vocabulary and prediction units. The causal model assigns one distribution per prefix and the chain rule joins these distributions into continuation scores. Counts and neural logits provide different ways to build the conditional rows. Training scores shifted labels under observed prefixes. Evaluation aggregates losses over exactly the scored tokens. Generation selects tokens and creates its own prefixes, which makes decoding behavior a separate part of the system to test.
+
+## Knowledge checks and interview
+
+1. The target probabilities for two continuation tokens are 0.5 and 0.2. Find the continuation probability, mean NLL and perplexity.
+2. Given `<BOS> red kite <EOS>`, which input row should predict `kite`? What future token would leak without a causal mask?
+3. In English, explain how you would investigate implausibly low training loss and why a fluent factual error can still have high probability.
+4. Run the tests, then explain how the bigram test for last-token context exposes the model assumption. Design a new corpus that shows its practical cost.
+
+<details>
+<summary>Check your reasoning</summary>
+
+1. The product is 0.1. Mean NLL is $`-\ln(0.1)/2\approx1.1513`$ nats and perplexity is $`\sqrt{10}\approx3.1623`$.
+2. The row at `red` predicts `kite`. Without the mask it could read `kite` at the next input position.
+3. Inspect a concrete input/label alignment and the attention mask, check train/evaluation overlap, and recompute the loss and scored-token count. The objective rewards likely language under the data and context, so check factual claims against evidence.
+4. The test compares prefixes with the same last word and expects equal distributions. The two-speaker corpus above makes the cost visible, since both speakers receive the same beverage probabilities despite different observed preferences. Construct a fresh case before advancing.
+
+</details>
+
+[More interview questions and answers](Interview-Answers.md#lesson-01)
 
 ## Primary references
 
-- Bengio et al. (2003), [A Neural Probabilistic Language Model](https://jmlr.org/papers/v3/bengio03a.html). Read the introduction for sequence probabilities, n-grams and shared representations.
-- Radford et al. (2018), [Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf). Section 3.1 describes the left-to-right objective and output distribution.
-- Vaswani et al. (2017), [Attention Is All You Need](https://arxiv.org/abs/1706.03762). Sections 3.1 and 3.4 describe causal masking in the original encoder-decoder Transformer and the projection to vocabulary scores.
+- For count-model limitations and shared representations, read the introduction of [Bengio et al., A Neural Probabilistic Language Model](https://jmlr.org/papers/v3/bengio03a.html).
+- For the left-to-right objective and model output, read Section 3.1 of [Radford et al., Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf).
+- For decoder causal masking and vocabulary projection in the original encoder–decoder Transformer, read Sections 3.1 and 3.4 of [Vaswani et al., Attention Is All You Need](https://arxiv.org/abs/1706.03762).
+
+[Chapter index](README.md) · [Next — Tokenization](02-Tokenization.md)

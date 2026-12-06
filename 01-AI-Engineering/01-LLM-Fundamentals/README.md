@@ -37,3 +37,22 @@ Try these entry prompts when starting this chapter. What does a causal language 
 ## Chapter exit
 
 Use the [shared lab and measured results](13-Implementation-Experiments.md), then complete the [timed interview](14-Technical-Interview.md) before opening the [answer key](Interview-Answers.md). Derive masked attention with tensor shapes, implement and test it, explain a reproducible cache experiment, and choose a model under a latency and cost budget. Keep assessment records private.
+
+## Textbook revision status
+
+Lessons 01 and 02 have been revised in both languages against the [V2.1 curriculum standard](../../CURRICULUM_STANDARD.md). The audit reviewed the English and Chinese versions of Lessons 03–14. Shared gaps include an overview, motivation, assessable objectives, a connected outline, a summary, and independent knowledge checks. The table records existing material and the gaps specific to each lesson. Lessons 13 and 14 retain their lab and mock-interview formats.
+
+| Lesson | Existing material and remaining work |
+| --- | --- |
+| [03](03-Embedding.md) | Has a lookup and repeated-ID gradient example. Derive scatter-add from the one-hot expression and carry a batched input through lookup, tying, and verification. |
+| [04](04-Neural-Networks.md) | Has a scalar ReLU example. Work through batched shapes, all parameter gradients and the finite-difference check in a single runnable case. |
+| [05](05-Self-Attention.md) | Has a causal attention diagram and worked output. Derive the variance step and trace the projections, mask matrix, row softmax, weighted sum, and parity test on the same input. |
+| [06](06-Multi-Head-Attention.md) | Has shapes and parameter counts. Trace real numbers through split, grouping, concatenation, and output projection. Derive parameter and cache savings from the matrices. |
+| [07](07-Transformer-Block.md) | Has RMSNorm and residual Jacobian examples. Compute both residual branches for one tiny block, including SwiGLU, then verify intermediate values and explain pre- versus post-norm behavior. |
+| [08](08-Positional-Encoding-RoPE.md) | Has a relative-rotation identity. Derive it using 2D rotations and trace a cached decode example with a wrong offset and its corrected score. |
+| [09](09-Modern-LLM-Architecture.md) | Has a serving-budget case. Add a token-level MoE router and weighted aggregation example, then connect compute and memory to the serving decision. |
+| [10](10-LM-Head-Softmax.md) | Has stable softmax and top-p examples. Show the loss gradient step by step and compare temperature, top-k and top-p on one logits row with expected output. |
+| [11](11-Training-Alignment.md) | Has a DPO margin derivative and LoRA parameter count. Trace one prompt and preference pair through masking, sequence scores and loss. Teach when the SFT, RLHF, DPO, GRPO and LoRA workflows apply. |
+| [12](12-Inference-KV-Cache.md) | Has cache payload and streaming timing examples. Trace prefill and two decode steps with offset and cache shapes, then connect the trace to parity tests and latency measurement. |
+| [13](13-Implementation-Experiments.md) | Already includes a runnable lab and historical measurements. Add a guided experiment with hypothesis, controlled independent variable, parity criterion, and an interpretation exercise with an answer. |
+| [14](14-Technical-Interview.md) | Already has a timed mock and scoring criteria. Add a full worked diagnostic and a fresh equivalent mock with explicit success criteria and remediation by skill. |

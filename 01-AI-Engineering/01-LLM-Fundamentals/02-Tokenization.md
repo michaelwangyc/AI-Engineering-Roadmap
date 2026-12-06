@@ -4,6 +4,26 @@
 
 [Index](README.md) · [← 01](01-Language-Modeling.md) · [03 →](03-Embedding.md)
 
+## Overview
+
+Lesson 01 treated tokenization as whitespace splitting. Here we build a tokenizer that can encode multilingual text and discover common multi-byte pieces from data. You need Python lists, dictionaries, and the distinction between text and the bytes that represent it. UTF-8 encodes each Unicode code point as one to four bytes. For example, `a` is byte 97, while `中` is three bytes, hex `E4 B8 AD`.
+
+## Motivation
+
+If a model is trained with one tokenizer and served with another, the same input ID can look up an unrelated embedding row. Even identical vocabulary sizes cannot reveal the mismatch. Tokenization also affects context limits and cost: a long text can fit under one tokenizer and exceed a token budget under another.
+
+## Learning objectives
+
+- Trace a round trip from Unicode text to bytes, token IDs, and decoded text.
+- Learn two BPE merges by hand and replay them on new input.
+- Diagnose mismatches in tokenizer configuration and explain the vocabulary–sequence length tradeoff.
+
+## Lesson outline
+
+1. **Mechanism** defines the byte vocabulary and distinguishes fitting merges from using them.
+2. **Math and worked example** shows how pair counts and rewrite order produce a concrete vocabulary.
+3. **Engineering practice and integrated example** rerun the trace in Python and connect its behavior to production tokenization.
+
 ## Mechanism
 
 A tokenizer defines the discrete sample space and is part of the model contract. Byte-level byte pair encoding (BPE) starts with 256 UTF-8 byte symbols and greedily merges frequent adjacent pairs. Encoding replays learned merge priorities. Byte coverage avoids unknown characters in valid UTF-8. Unicode normalization, pre-tokenization, special-token handling and chat templates can still change token IDs substantially. SentencePiece also supports a unigram model, which selects segmentations using piece likelihoods instead of BPE merge ranks.
@@ -11,6 +31,18 @@ A tokenizer defines the discrete sample space and is part of the model contract.
 ## Math and worked example
 
 For pairs a and b in a sequence corpus, sum the indicator of adjacent occurrences across each independent sequence. Choose the maximal count, assign a new ID, then replace non-overlapping instances left to right. In two copies of abab, (a,b) appears four times and (b,a) twice. After one merge, abab becomes [256, 256]. Overlapping pairs can have more counted occurrences than actual replacements, as in aaa. Decode by joining bytes before converting to text.
+
+Starting with byte IDs `a=97` and `b=98`, training on two copies of `abab` selects `(97,98)` as merge 256, as shown above. Each training sequence is now `[256,256]`. Recounting gives `(256,256)` twice, so merge 257 represents the bytes `abab`. In the lab, equal-frequency pairs are ordered by their integer ID tuples. During encoding we replay the two merges in order, with the rules fixed. For unseen input `ababab`:
+
+| Step | Representation |
+| --- | --- |
+| UTF-8 byte IDs | `[97,98,97,98,97,98]` |
+| Apply merge 256 | `[256,256,256]` |
+| Apply merge 257 left to right | `[257,256]` |
+| Concatenate the bytes for IDs 257 and 256 | `b'ababab'` |
+| Decode the complete byte string | `ababab` |
+
+The last step works even when individual token pieces end partway through a multi-byte character. Decode the complete byte stream as UTF-8. The model’s token IDs refer to vocabulary entries, which may contain multiple bytes.
 
 ## Engineering practice
 
@@ -23,6 +55,31 @@ Trace `ByteBPE` in the shared implementation, then run the focused test. See the
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_bpe_merge_and_unicode
 ```
+
+## Integrated example
+
+Run from the chapter directory after installing the [lab dependencies](13-Implementation-Experiments.md#run-the-lab).
+
+```python
+from fundamentals import ByteBPE
+
+tokenizer = ByteBPE(["abab", "abab"], num_merges=2)
+assert tokenizer.encode("ababab") == [257, 256]
+assert tokenizer.encode("中") == [228, 184, 173]
+assert tokenizer.decode(tokenizer.encode("中ababab")) == "中ababab"
+print(tokenizer.encode("中ababab"))  # [228, 184, 173, 257, 256]
+```
+
+The merge corpus contains only ASCII, yet the base byte vocabulary covers `中`. The mixed string consumes five tokens, two of them learned composites. Repeat with one merge and compare sequence length and vocabulary size. To investigate a production mismatch, compare UTF-8 bytes, pre-tokenization, vocabulary plus merge configuration, chat template, and special-token settings for the same text and record the first divergent step. The lab omits these production preprocessing choices and scans the string once per merge for clarity.
+
+## Final summary
+
+Byte coverage supplies a fallback for unseen text. Training discovers frequent pairs and encoding replays the learned rules. The resulting vocabulary and preprocessing are part of the model interface. Lesson 03 uses the resulting IDs as embedding row indices.
+
+## Knowledge checks
+
+1. With the same training corpus and one merge, what IDs represent `ababab`? **Check:** `[256,256,256]`.
+2. Why does `aaa` contain two adjacent `aa` pairs but allow only one replacement in a pass? **Check:** both pairs share the middle byte and applying one consumes it.
 
 ## Interview questions
 

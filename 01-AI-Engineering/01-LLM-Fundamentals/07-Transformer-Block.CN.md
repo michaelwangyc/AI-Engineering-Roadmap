@@ -14,7 +14,7 @@
 
 ## 工程实践
 
-比较 Block.forward 和第 06 课引用的 LlamaDecoderLayer。将两个残差分支置零，验证输出等于输入。改变归一化位置会改变激活统计量和检查点兼容性。残差有助于梯度传播，数值稳定性仍需单独验证。
+比较 Block.forward 和[`LlamaDecoderLayer` 的固定版本源码](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/llama/modeling_llama.py)。将两个残差分支置零，验证输出等于输入。改变归一化位置会改变激活统计量和检查点兼容性。残差有助于梯度传播，数值稳定性仍需单独验证。
 
 阅读共享实现中的 `Block`，再运行定向测试。依赖安装见[实验课](13-Implementation-Experiments.CN.md)。
 

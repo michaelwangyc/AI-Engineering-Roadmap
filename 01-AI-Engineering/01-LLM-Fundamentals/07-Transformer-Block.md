@@ -14,7 +14,7 @@ Write Y=X+Attn(RMS(X)), Z=Y+FFN(RMS(Y)). If F is one residual branch, the Jacobi
 
 ## Engineering practice
 
-Compare Block.forward with LlamaDecoderLayer in Lesson 06. Verify that zeroing both residual branches leaves the input unchanged. Changing normalization placement alters activation statistics and checkpoint compatibility. Residuals help gradient flow but do not guarantee numerical stability.
+Compare Block.forward with the [pinned `LlamaDecoderLayer` implementation](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/llama/modeling_llama.py). Verify that zeroing both residual branches leaves the input unchanged. Changing normalization placement alters activation statistics and checkpoint compatibility. Residuals help gradient flow but do not guarantee numerical stability.
 
 Trace `Block` in the shared implementation, then run the focused test. See the [experiment lesson](13-Implementation-Experiments.md) for setup.
 

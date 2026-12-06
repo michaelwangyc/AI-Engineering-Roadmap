@@ -33,3 +33,22 @@
 ## 结章验收
 
 先运行[共享实验并查看实测结果](13-Implementation-Experiments.CN.md)，再完成[限时面试](14-Technical-Interview.CN.md)，最后核对[参考答案](Interview-Answers.CN.md)。独立推导带掩码注意力及张量形状，完成实现与测试，解释可复现的缓存实验，并在延迟和成本预算内选择模型。个人评估记录单独保存。
+
+## 教材修订进度
+
+第 01、02 课已按 [V2.1 课程标准](../../CURRICULUM_STANDARD.md)修订双语课文。审计对照了第 03–14 课的中英文版本。共同缺口是概览、动机、可验收学习目标、带衔接的提纲、总结和独立自测。下表补充每课已有的教学材料与具体待补内容。第 13、14 课分别保留实验课和模拟面试的专项形式。
+
+| 课次 | 已有材料与待补内容 |
+| --- | --- |
+| [03](03-Embedding.CN.md) | 已有查表与重复 ID 梯度例。需从 one-hot 表达式推导 scatter-add，用一个批次串起查表、权重共享和验证。 |
+| [04](04-Neural-Networks.CN.md) | 已有标量 ReLU 例。需用一个可运行案例推导批量形状、各参数梯度和有限差分检查。 |
+| [05](05-Self-Attention.CN.md) | 已有因果注意力图与手算输出。需展开方差推导，并用同一输入串起投影、掩码矩阵、逐行 softmax、加权求和与一致性测试。 |
+| [06](06-Multi-Head-Attention.CN.md) | 已有形状与参数量。需逐步演算拆头、分组、拼接与输出投影，从矩阵推导参数和缓存节省量。 |
+| [07](07-Transformer-Block.CN.md) | 已有 RMSNorm 与残差雅可比示例。需手算一个小模块的两条残差分支及 SwiGLU，验证中间结果并解释前置和后置归一化差异。 |
+| [08](08-Positional-Encoding-RoPE.CN.md) | 已有相对旋转恒等式。需从二维旋转展开推导，并演示缓存解码中错误偏移和修正后的分数。 |
+| [09](09-Modern-LLM-Architecture.CN.md) | 已有服务预算案例。需演算 token 级 MoE 路由与加权汇总，再把计算和内存成本接到服务决策上。 |
+| [10](10-LM-Head-Softmax.CN.md) | 已有稳定 softmax 和 top-p 例。需逐步推导损失梯度，在同一行 logits 上比较温度、top-k 和 top-p，给出预期结果。 |
+| [11](11-Training-Alignment.CN.md) | 已有 DPO margin 导数和 LoRA 参数量。需用同一提示和偏好对走完掩码、序列评分与损失，讲清 SFT、RLHF、DPO、GRPO 和 LoRA 的使用条件。 |
+| [12](12-Inference-KV-Cache.CN.md) | 已有缓存容量和流式时间例。需跟踪预填充及两步解码的形状和偏移，并关联一致性测试与延迟测量。 |
+| [13](13-Implementation-Experiments.CN.md) | 已有可运行实验与历史测量。需加入带假设、控制变量、一致性判据和结果解读答案的引导实验。 |
+| [14](14-Technical-Interview.CN.md) | 已有计时模拟和评分准则。需补完整排障示范、同难度新题、明确验收条件和按能力划分的补弱路径。 |
