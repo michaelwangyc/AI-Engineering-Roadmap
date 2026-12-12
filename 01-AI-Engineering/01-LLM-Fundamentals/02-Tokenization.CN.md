@@ -51,7 +51,7 @@
 
 BPE 贪心学习频繁相邻符号的合并规则。WordPiece 通常在推理时使用最长匹配优先（longest-match-first），词表常带有 ## 等续接标记；训练准则不是简单照搬 BPE 的原始频次，具体训练配方可能不同。假设词表含 play、##ing、##er，playing 就可切成 [play,##ing]。若无法完整切分，可能产生未知 token。
 
-一元语言模型（unigram language model）先建立候选片段集合，为各片段分配概率，再选择概率乘积最大的切分（等价于最小化负对数概率之和）。假设 abc 的两种切分 [ab,c] 和 [a,bc] 的概率分别为 $0.3\times0.2=0.06$、$0.1\times0.4=0.04$，前一种更优。训练中逐渐裁剪片段并尽量保留似然。SentencePiece 是支持 BPE 和 Unigram 的工具包，可直接处理原始句子并显式表示空白，并非另一种 BPE 的同义词。
+一元语言模型（unigram language model）先建立候选片段集合，为各片段分配概率，再选择概率乘积最大的切分（等价于最小化负对数概率之和）。假设 abc 的两种切分 [ab,c] 和 [a,bc] 的概率分别为 $`0.3\times0.2=0.06`$、$`0.1\times0.4=0.04`$，前一种更优。训练中逐渐裁剪片段并尽量保留似然。SentencePiece 是支持 BPE 和 Unigram 的工具包，可直接处理原始句子并显式表示空白，并非另一种 BPE 的同义词。
 
 ### 5. 特殊 Token、对话模板与部署
 
@@ -70,47 +70,47 @@ BOS 可标记开始，EOS 可标记终止，padding 用于构造规则批次，�
 
 ## 数学与手算
 
-设语料含 $N$ 个独立序列，第 $n$ 个序列的长度为 $T_n$。相邻符号对 $(a,b)$ 的频次为：
+设语料含 $`N`$ 个独立序列，第 $`n`$ 个序列的长度为 $`T_n`$。相邻符号对 $`(a,b)`$ 的频次为：
 
-$$
+```math
 C(a,b)=\sum_{n=1}^{N}\sum_{i=1}^{T_n-1}\mathbf{1}\!\left[s_i^{(n)}=a,\ s_{i+1}^{(n)}=b\right]
-$$
+```
 
 指示函数在条件成立时为 1，否则为 0。每轮选择频数最高的符号对，平局按固定规则处理：
 
-$$
+```math
 (a^*,b^*)\in\operatorname*{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
-$$
+```
 
-没有相邻对时停止。成功合并 $M$ 次后，字节级 BPE 的词表大小（不计特殊 token）为：
+没有相邻对时停止。成功合并 $`M`$ 次后，字节级 BPE 的词表大小（不计特殊 token）为：
 
-$$
+```math
 |\mathcal V|=256+M,\qquad M=100\implies|\mathcal V|=356
-$$
+```
 
 两份 abab 的初始频次为：
 
-$$
+```math
 \begin{aligned}C(a,b)&=2+2=4,\\ C(b,a)&=1+1=2.\end{aligned}
-$$
+```
 
-Unigram 模型则给每个片段 $u$ 分配概率 $p(u)$。令 $\mathcal S(x)$ 为文本 $x$ 的有效切分集合，选择使概率乘积最大（等价于负对数和最小）的切分：
+Unigram 模型则给每个片段 $`u`$ 分配概率 $`p(u)`$。令 $`\mathcal S(x)`$ 为文本 $`x`$ 的有效切分集合，选择使概率乘积最大（等价于负对数和最小）的切分：
 
-$$
+```math
 \begin{aligned}s^*&=\operatorname*{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\operatorname*{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
-$$
+```
 
 
 
-$$
+```math
 \begin{aligned}P([ab,c])&=0.3\times0.2=0.06,\\P([a,bc])&=0.1\times0.4=0.04.\end{aligned}
-$$
+```
 
-第一种切分更优。对于上下文预算，令 $C$ 为总容量，$R$ 为预留生成长度，$T$ 为序列化后的输入 token 数：
+第一种切分更优。对于上下文预算，令 $`C`$ 为总容量，$`R`$ 为预留生成长度，$`T`$ 为序列化后的输入 token 数：
 
-$$
+```math
 T+R\le C,\qquad T\le8192-512=7680
-$$
+```
 
 
 

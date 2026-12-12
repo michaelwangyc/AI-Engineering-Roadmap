@@ -27,9 +27,9 @@ Attention 是 Transformer、上下文隐藏状态、因果生成（causal genera
 
 最简单的信息聚合是加权平均（weighted aggregation）。假设两个值向量为 v₁=[2,0]、v₂=[0,4]，权重分别为 0.25 和 0.75：
 
-$$
+```math
 o=0.25v_1+0.75v_2=[0.5,3].
-$$
+```
 
 输出包含两个来源的信息。问题是如何从当前输入自动决定权重，而不是手动设定。点积（dot product）衡量表示空间中的对齐程度；可学习投影则让这个空间适应任务。Attention 为每个查询位置单独计算一组权重。
 
@@ -37,21 +37,21 @@ $$
 
 查询（Query，Q）用来寻找信息，键（Key，K）用于计算来源位置的匹配分数，值（Value，V）负责承载被读取的内容。可类比数据库查询，但不同于精确匹配的数据库键，Attention 的键是可训练向量，匹配是软性的。
 
-全课使用行向量约定。设序列长度为 T，模型宽度为 d，查询与键宽度为 d_k，值宽度为 d_v。输入矩阵 X 的投影为：
+全课使用行向量约定。设序列长度为 T，模型宽度为 d，查询与键宽度为 $`d_k`$，值宽度为 $`d_v`$。输入矩阵 X 的投影为：
 
-$$
+```math
 \begin{aligned}
-X&\in\mathbb R^{T\times d},\\
-W_Q,W_K&\in\mathbb R^{d\times d_k},\quad W_V\in\mathbb R^{d\times d_v},\\
+X&\in\mathbb{R}^{T\times d},\\
+W_Q,W_K&\in\mathbb{R}^{d\times d_k},\quad W_V\in\mathbb{R}^{d\times d_v},\\
 Q&=XW_Q,\quad K=XW_K,\quad V=XW_V.
 \end{aligned}
-$$
+```
 
 W 矩阵是各位置共享的可训练参数，Q、K、V 是当前输入在当前层产生的激活（activations）。第 i 个查询与第 j 个键的点积为：
 
-$$
+```math
 q_i k_j^\top=\sum_{\ell=1}^{d_k}q_{i\ell}k_{j\ell}.
-$$
+```
 
 Q 和 K 使用不同投影，使匹配可以不对称：某位置希望寻找的内容不一定等于它提供给其他位置的内容。V 独立投影则允许匹配特征和传递信息不同。这是架构设计，而非所有注意力变体都必须遵循的数学要求。自注意力的 QKV 来源相同；交叉注意力（Cross-Attention）的 Q 来自一个序列，K/V 来自另一个序列。
 
@@ -59,80 +59,88 @@ Q 和 K 使用不同投影，使匹配可以不对称：某位置希望寻找的
 
 把所有查询与键的分数放入矩阵：
 
-$$
-S=\frac{QK^\top}{\sqrt{d_k}}\in\mathbb R^{T\times T}.
-$$
+```math
+S=\frac{QK^\top}{\sqrt{d_k}}\in\mathbb{R}^{T\times T}.
+```
 
 第 i 行对应查询位置，第 j 列对应来源键。为什么除以平方根？简化假设 q、k 各分量彼此独立、均值为零、方差为一，则
 
-$$
+```math
 \begin{aligned}
-\mathbb E[q_\ell k_\ell]&=0,\\
-\operatorname{Var}(q_\ell k_\ell)&=\mathbb E[q_\ell^2]\mathbb E[k_\ell^2]=1,\\
+\mathbb{E}[q_\ell k_\ell]&=0,\\
+\operatorname{Var}(q_\ell k_\ell)&=\mathbb{E}[q_\ell^2]\mathbb{E}[k_\ell^2]=1,\\
 \operatorname{Var}(qk^\top)&=d_k,\\
 \operatorname{Var}(qk^\top/\sqrt{d_k})&=1.
 \end{aligned}
-$$
+```
 
 分数绝对值过大可能导致 Softmax 饱和，有效梯度变小。上述缩放控制简化假设下的典型幅度；实际训练后的分量并不一定独立。
 
-每个查询行单独归一化，而不是整个矩阵一起归一化。对允许访问的键 j：
+每个查询行单独归一化，而不是整个矩阵一起归一化。
 
-$$
+完整的注意力公式可以写为：
+
+```math
+\operatorname{Attention}(Q,K,V)=\operatorname{softmax}_{\mathrm{row}}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
+```
+
+对允许访问的键 j：
+
+```math
 A_{ij}=\frac{\exp(S_{ij}+M_{ij})}{\sum_{r=1}^{T}\exp(S_{ir}+M_{ir})},\qquad O=AV.
-$$
+```
 
 M 为加法掩码（additive mask）。Decoder 的因果掩码（causal mask）为：
 
-$$
+```math
 M_{ij}=\begin{cases}0,&j\le i,\\-\infty,&j>i.\end{cases}
-$$
+```
 
-负无穷的指数为零，因此未来位置权重为零。不能把禁止的分数直接乘零，因为 exp(0)=1。Padding Mask 还可屏蔽填充键。如果一整行都被屏蔽，朴素 Softmax 无定义，必须按实现约定处理。稳定 Softmax 在取指数前减去允许分数的最大值。
+负无穷的指数为零，因此未来位置权重为零。不能把禁止的分数直接乘零，因为 $`\exp(0)=1`$。Padding Mask 还可屏蔽填充键。如果一整行都被屏蔽，朴素 Softmax 无定义，必须按实现约定处理。稳定 Softmax 在取指数前减去允许分数的最大值。
 
 ## Part 4 — 完整手算实例（Worked Example）
 
 取两个 token 向量，模型宽度及头宽均为 2，采用简单的教学投影矩阵：
 
-$$
+```math
 X=\begin{bmatrix}1&0\\0&1\end{bmatrix},\quad W_Q=W_K=I_2,\quad W_V=\begin{bmatrix}2&0\\0&4\end{bmatrix}.
-$$
+```
 
 第一步：投影。
 
-$$
+```math
 Q=K=\begin{bmatrix}1&0\\0&1\end{bmatrix},\qquad V=\begin{bmatrix}2&0\\0&4\end{bmatrix}.
-$$
+```
 
 第二步：计算匹配分数。例如第二个查询与第一个键点积为 0，与第二个键点积为 1。
 
-$$
-QK^\top=\begin{bmatrix}1&0\\0&1\end{bmatrix},\qquad S=\begin{bmatrix}1/\sqrt2&0\\0&1/\sqrt2\end{bmatrix}.
-$$
+```math
+QK^\top=\begin{bmatrix}1&0\\0&1\end{bmatrix},\qquad S=\begin{bmatrix}1/\sqrt{2}&0\\0&1/\sqrt{2}\end{bmatrix}.
+```
 
 第三步：屏蔽未来位置。第一个查询不能读取第二个键。
 
-$$
-S+M=\begin{bmatrix}1/\sqrt2&-\infty\\0&1/\sqrt2\end{bmatrix}.
-$$
+```math
+S+M=\begin{bmatrix}1/\sqrt{2}&-\infty\\0&1/\sqrt{2}\end{bmatrix}.
+```
 
-第四步：逐行 Softmax。由于 exp(1/√2)≈2.0281，
+第四步：逐行 Softmax。由于 $`e^{1/\sqrt{2}}\approx2.0281`$，
 
-$$
+```math
 A=\begin{bmatrix}
 1&0\\
-\frac{1}{1+e^{1/\sqrt2}}&\frac{e^{1/\sqrt2}}{1+e^{1/\sqrt2}}
+\frac{1}{1+e^{1/\sqrt{2}}}&\frac{e^{1/\sqrt{2}}}{1+e^{1/\sqrt{2}}}
 \end{bmatrix}
 \approx\begin{bmatrix}1&0\\0.330238&0.669762\end{bmatrix}.
-$$
+```
 
 第五步：聚合值向量。
 
-$$
+```math
 O=AV\approx\begin{bmatrix}2&0\\0.660477&2.679046\end{bmatrix}.
-$$
+```
 
-第一行仅使用自己的值向量，第二行融合两个位置。注意输出是 T×d_v，不是 T×T；后者是权重矩阵。真实模型的投影矩阵通常不是单位矩阵，上述权重只是教学算例而非模型实测。
+第一行仅使用自己的值向量，第二行融合两个位置。注意输出是 $`T\times d_v`$，不是 $`T\times T`$；后者是权重矩阵。真实模型的投影矩阵通常不是单位矩阵，上述权重只是教学算例而非模型实测。
 
 ## Part 5 — 实现与正确性验证
 
@@ -156,7 +164,7 @@ assert np.allclose(out[1], [0.660477, 2.679046], atol=1e-6)
 
 ## Part 6 — 复杂度与实际限制
 
-计算 QKᵀ 需要 O(T²d_k) 运算，AV 需要 O(T²d_v) 运算。显式分数矩阵每头需要 O(T²) 元素。当 d_k=d_v=d_h，注意力运算为 O(T²d_h)。QKV 投影还需要 O(Td(d_k+d_k+d_v))，不要把投影开销和注意力矩阵开销混为一谈。序列从 2048 增至 4096，单头稠密分数从 4,194,304 增至 16,777,216；FP16 下仅分数存储就从 8 MiB 增至 32 MiB。
+计算 $`QK^\top`$ 需要 $`\mathcal O(T^2d_k)`$ 运算，AV 需要 $`\mathcal O(T^2d_v)`$ 运算。显式分数矩阵每头需要 $`\mathcal O(T^2)`$ 元素。当 $`d_k=d_v=d_h`$，注意力运算为 $`\mathcal O(T^2d_h)`$。QKV 投影还需要 $`\mathcal O(Td(2d_k+d_v))`$，不要把投影开销和注意力矩阵开销混为一谈。序列从 2048 增至 4096，单头稠密分数从 4,194,304 增至 16,777,216；FP16 下仅分数存储就从 8 MiB 增至 32 MiB。
 
 FlashAttention 通过分块（tiling）和在线 Softmax 减少中间矩阵物化和显存读写，在浮点误差范围内保持稠密注意力数学等价。它通常并不会把稠密注意力算术复杂度变成线性。滑动窗口或稀疏注意力改变可访问位置，具有不同的质量和成本权衡。Decode 阶段查询长度可能只有 1，而键长度不断增长；KV Cache 避免重复计算旧投影，并不消除对历史的扫描（第 12 课）。
 
@@ -164,7 +172,7 @@ FlashAttention 通过分块（tiling）和在线 Softmax 减少中间矩阵物�
 
 ## 工程实践
 
-朴素分数计算和加权求和的复杂度为 O(T²d_h)，每个头显式保存分数需要 O(T²) 空间。阅读 SDPA 掩码约定：布尔值 True 表示允许参与。扰动未来 token 并与 NumPy 实现比较。长序列可用融合分块内核（fused tiled kernel）避免保存整个分数矩阵，同时保留稠密注意力。
+朴素分数计算和加权求和的复杂度为 $`\mathcal O(T^2d_h)`$，每个头显式保存分数需要 $`\mathcal O(T^2)`$ 空间。阅读 SDPA 掩码约定：布尔值 True 表示允许参与。扰动未来 token 并与 NumPy 实现比较。长序列可用融合分块内核（fused tiled kernel）避免保存整个分数矩阵，同时保留稠密注意力。
 
 阅读共享实现中的 `causal_attention`，再运行定向测试。依赖安装见[实验课](13-Implementation-Experiments.CN.md)。
 
@@ -196,9 +204,9 @@ Attention 用可学习 Q/K 投影产生依赖输入的权重，再聚合 V。正
 
 ## 知识检查与练习（Knowledge Checks）
 
-1. X:[5,768]，W_Q:[768,64]，W_K:[768,64]，W_V:[768,32]，推导 Q、K、V、分数、输出形状。
+1. $`X\in\mathbb{R}^{5\times768}`$，$`W_Q\in\mathbb{R}^{768\times64}`$，$`W_K\in\mathbb{R}^{768\times64}`$，$`W_V\in\mathbb{R}^{768\times32}`$，推导 Q、K、V、分数、输出形状。
 2. 去掉 Part 4 的因果掩码重新计算，解释为何第二行不变而第一行改变。
-3. 在简化假设下，推导除以 d_k 而非其平方根为何使方差变为 1/d_k。
+3. 在简化假设下，推导除以 $`d_k`$ 而非其平方根为何使方差变为 $`\frac{1}{d_k}`$。
 4. 实现未来 token 扰动测试，解释为什么形状测试不足以验证因果性。
 5. 用英文解释：参数量不变时，为什么上下文变长仍会增加延迟？
 

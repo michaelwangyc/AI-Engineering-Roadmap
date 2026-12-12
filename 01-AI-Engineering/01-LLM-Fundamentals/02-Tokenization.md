@@ -51,7 +51,7 @@ The production byte version uses 256 base symbols rather than the illustrative a
 
 BPE greedily learns frequent adjacent merges. WordPiece commonly uses a vocabulary of subwords and longest-match-first segmentation at inference (often with continuation markers such as ##); its training criterion is not simply raw BPE pair count. Exact WordPiece training recipes vary. For example, given ["play","##ing","##er"] and the appropriate vocabulary, "playing" becomes ["play","##ing"]. If no complete segmentation exists, an unknown token may be emitted.
 
-A unigram tokenizer begins with candidate pieces, assigns probabilities to them, and chooses a segmentation with maximum product of piece probabilities (or minimum summed negative log probability). Suppose possible segmentations of "abc" are [ab,c] and [a,bc], with probabilities $0.3\times0.2=0.06$ and $0.1\times0.4=0.04$. The former wins under this toy model. Training prunes pieces while preserving likelihood. SentencePiece is a tokenizer toolkit that supports BPE and unigram, can operate on raw sentences, and represents whitespace explicitly; it is not a third synonym for BPE.
+A unigram tokenizer begins with candidate pieces, assigns probabilities to them, and chooses a segmentation with maximum product of piece probabilities (or minimum summed negative log probability). Suppose possible segmentations of "abc" are [ab,c] and [a,bc], with probabilities $`0.3\times0.2=0.06`$ and $`0.1\times0.4=0.04`$. The former wins under this toy model. Training prunes pieces while preserving likelihood. SentencePiece is a tokenizer toolkit that supports BPE and unigram, can operate on raw sentences, and represents whitespace explicitly; it is not a third synonym for BPE.
 
 ### 5. Special tokens, templates and deployment
 
@@ -70,47 +70,47 @@ A tokenizer defines the discrete sample space and is part of the model contract.
 
 ## Math and worked example
 
-Let the corpus contain $N$ independent sequences, with length $T_n$ for sequence $n$. The frequency of adjacent pair $(a,b)$ is:
+Let the corpus contain $`N`$ independent sequences, with length $`T_n`$ for sequence $`n`$. The frequency of adjacent pair $`(a,b)`$ is:
 
-$$
+```math
 C(a,b)=\sum_{n=1}^{N}\sum_{i=1}^{T_n-1}\mathbf{1}\!\left[s_i^{(n)}=a,\ s_{i+1}^{(n)}=b\right]
-$$
+```
 
 The indicator is 1 when the condition holds and 0 otherwise. Each iteration selects a highest-count pair, breaking ties deterministically:
 
-$$
+```math
 (a^*,b^*)\in\operatorname*{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
-$$
+```
 
-Stop when no adjacent pair remains. After $M$ successful merges, the byte-level BPE vocabulary size (excluding special tokens) is:
+Stop when no adjacent pair remains. After $`M`$ successful merges, the byte-level BPE vocabulary size (excluding special tokens) is:
 
-$$
+```math
 |\mathcal V|=256+M,\qquad M=100\implies|\mathcal V|=356
-$$
+```
 
 The initial counts for two copies of abab are:
 
-$$
+```math
 \begin{aligned}C(a,b)&=2+2=4,\\ C(b,a)&=1+1=2.\end{aligned}
-$$
+```
 
-A unigram model assigns probability $p(u)$ to each piece $u$. Let $\mathcal S(x)$ be the valid segmentations of text $x$. The highest-product segmentation also minimizes the sum of negative log probabilities:
+A unigram model assigns probability $`p(u)`$ to each piece $`u`$. Let $`\mathcal S(x)`$ be the valid segmentations of text $`x`$. The highest-product segmentation also minimizes the sum of negative log probabilities:
 
-$$
+```math
 \begin{aligned}s^*&=\operatorname*{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\operatorname*{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
-$$
+```
 
 
 
-$$
+```math
 \begin{aligned}P([ab,c])&=0.3\times0.2=0.06,\\P([a,bc])&=0.1\times0.4=0.04.\end{aligned}
-$$
+```
 
-The first segmentation wins. For a context budget, let $C$ be total capacity, $R$ reserved output length, and $T$ the serialized input token count:
+The first segmentation wins. For a context budget, let $`C`$ be total capacity, $`R`$ reserved output length, and $`T`$ the serialized input token count:
 
-$$
+```math
 T+R\le C,\qquad T\le8192-512=7680
-$$
+```
 
 
 
