@@ -248,6 +248,28 @@ Repeated-sequence training loss: 38.7890 -> 0.0001
 
 One tokenizer example is in the training corpus, so the token counts illustrate corpus dependence. Training loss is on the same repeated sequence and measures optimization plumbing. Cache timings describe this CPU setup and model. The payload formula explains the change across KV-head counts.
 
+## Verified example run
+
+The Lesson 10–13 teaching examples were executed in a local Linux CPU environment, PyTorch 2.10.0+cpu, NumPy 2.3.5, one thread. The local fundamentals.py Git blob SHA matched the remote reference (1f9d7b76a59903a7004c218522e778a811f4de74). Because direct GitHub cloning was unavailable in the environment, the teaching snippets were copied into a local verification script. The complete repository test suite and GPU benchmarks were not rerun in this revision.
+
+| Check | Observed in this run |
+| --- | --- |
+| Lesson 10: top-p=.9 | Frequencies [0.737,0.263,0] over 10,000 draws; third candidate excluded |
+| Lesson 11: DPO loss | 0.474076986; chosen-score gradient -0.188770339 |
+| Lesson 12: full vs chunked logits | Max absolute error 7.62939453125e-6; parity assertion passed; KV payload 1280 bytes |
+| Lesson 13: data windows | Train [30,5], dev [15,5] |
+| Lesson 13: cached vs full greedy generation | Identical IDs in this run |
+
+| Training step | Train NLL (before update) | Dev NLL (after update) | Dev PPL |
+| ---: | ---: | ---: | ---: |
+| 0 | — | 29.758137 | 8.39063e12 |
+| 20 | 1.590455 | 1.530395 | 4.620002 |
+| 40 | 0.225182 | 0.259692 | 1.296531 |
+| 60 | 0.210582 | 0.284627 | 1.329266 |
+| 80 | 0.208868 | 0.298326 | 1.347600 |
+
+In this tiny corpus run, training loss continued to fall while validation loss increased after step 40. This is a signal to investigate overfitting, not a broad generalization result. High initial NLL may reflect random initialization and the scale of tied output logits. One run does not replace multiple seeds, an untouched test set and baseline comparison. Interpret historical timing measurements separately from this functional check.
+
 ## Summary
 
 A Mini GPT combines tokenizer, embedding, causal attention, decoder blocks and LM head. Shifted cross-entropy and backpropagation train it; sampling and KV reuse generate output. Correctness, quality and speed require different evidence. A reproducible small experiment is more valuable than an unsupported production-scale claim.
