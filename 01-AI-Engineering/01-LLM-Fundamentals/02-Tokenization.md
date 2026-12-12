@@ -4,6 +4,46 @@
 
 [Index](README.md) · [← 01](01-Language-Modeling.md) · [03 →](03-Embedding.md)
 
+## Detailed lesson: from text to model inputs
+
+### 1. Text is not a tensor
+
+A model cannot multiply the string "coffee" by a weight matrix. First we need a reproducible way of representing text as a finite sequence of symbols. A Unicode code point identifies a character; UTF-8 encodes code points as bytes. A *token*, however, is a unit defined by a particular tokenizer, not necessarily a character, byte, or word. For example, the text `中a` has two code points and four UTF-8 bytes: [228,184,173,97]. A byte-level tokenizer can represent this even if the Chinese character never occurred in its training corpus. A token ID is an index, not a numerical measurement of its meaning.
+
+### 2. Why not just split on spaces?
+
+Consider a vocabulary trained on "play", "played", "playing". A word-level tokenizer needs three separate entries, and "playful" may be unknown. A character-level tokenizer handles new words but requires seven tokens for "playing". A subword system might represent it as ["play","ing"], sharing pieces across words. Neither splitting is intrinsically correct; the objective is a usable trade-off between vocabulary size, sequence length, coverage and training quality. Word segmentation is especially difficult for languages without whitespace boundaries.
+
+| Strategy | Example for playing | Main trade-off |
+| --- | --- | --- |
+| Word-level | [playing] | Short sequences but large vocabulary and unknown words |
+| Character-level | [p,l,a,y,i,n,g] | Small vocabulary but long sequences |
+| Subword | [play,ing] | Shares reusable pieces; segmentation depends on learned vocabulary |
+| Byte-level | UTF-8 bytes, optionally merged | Broad coverage; rare text may use many tokens |
+
+### 3. Learn BPE by hand
+
+Use the toy corpus ["low","low","lower","new"]. Begin with characters rather than bytes for this illustration. The first counts are (l,o):3, (o,w):3, (w,e):1, (e,r):1, (n,e):1, (e,w):1. Resolve ties by choosing (l,o). Replace it everywhere: ["lo w","lo w","lo w e r","n e w"]. Now (lo,w):3 is the largest count; merge into "low". The corpus becomes ["low","low","low e r","n e w"]. With only these two learned rules, "lowest" encodes as ["low","e","s","t"] if the base vocabulary contains s and t; byte-level BPE always has their bytes available. Crucially, encoding a new input does not count pairs afresh: it reuses the training-time merge order.
+
+The production byte version uses 256 base symbols rather than the illustrative alphabet. Each new merge maps a pair of IDs to an additional ID. A vocabulary with 256 base bytes and 100 successful merges has 356 entries before special tokens. A tokenizer artifact must include not merely the vocabulary but the merge priorities and preprocessing configuration.
+
+### 4. BPE, WordPiece, Unigram and SentencePiece are different
+
+BPE greedily learns frequent adjacent merges. WordPiece commonly uses a vocabulary of subwords and longest-match-first segmentation at inference (often with continuation markers such as ##); its training criterion is not simply raw BPE pair count. Exact WordPiece training recipes vary. For example, given ["play","##ing","##er"] and the appropriate vocabulary, "playing" becomes ["play","##ing"]. If no complete segmentation exists, an unknown token may be emitted.
+
+A unigram tokenizer begins with candidate pieces, assigns probabilities to them, and chooses a segmentation with maximum product of piece probabilities (or minimum summed negative log probability). Suppose possible segmentations of "abc" are [ab,c] and [a,bc], with probabilities .3×.2=.06 and .1×.4=.04. The former wins under this toy model. Training prunes pieces while preserving likelihood. SentencePiece is a tokenizer toolkit that supports BPE and unigram, can operate on raw sentences, and represents whitespace explicitly; it is not a third synonym for BPE.
+
+### 5. Special tokens, templates and deployment
+
+BOS marks sequence start; EOS can mark a stopping boundary; padding enables rectangular batches; chat role delimiters identify message roles. These are model-specific, not universal. Chat templates serialize roles and messages into the actual token stream, so the same visible prompt can have different IDs under different templates. Do not manually insert another BOS if the template already includes it. Stop strings and EOS IDs are related but distinct stopping controls.
+
+Example: a service reserves 512 output tokens from an 8192-token context limit. A serialized prompt of 7600 tokens fits the remaining 7680 tokens; a 7800-token prompt does not. Count the actual system message, chat template, tools and retrieved documents, not just the visible user words. Truncating by character count can break both context budgets and semantics. For reliable deployment, pin tokenizer revision with the checkpoint, test known encoded IDs, and round-trip representative text. Normalization can change the original string, and individual byte tokens may not decode independently.
+
+### 6. Practice before moving on
+
+Implement a single pair-counting pass using Counter and compare it with ByteBPE. Explain why overlapping adjacent pairs must not be replaced twice. Test an unseen Unicode string, whitespace, an empty input, and a string containing emoji. Compare token counts for equal-length English, Chinese and code samples using the *same* tokenizer; do not generalize from one sentence. Report bytes, characters, token count and configuration. Distinguish a tokenizer trained on this tiny corpus from a production tokenizer trained on diverse data.
+
+
 ## Overview
 
 Lesson 01 treated tokenization as whitespace splitting. Here we build a tokenizer that can encode multilingual text and discover common multi-byte pieces from data. You need Python lists, dictionaries, and the distinction between text and the bytes that represent it. UTF-8 encodes each Unicode code point as one to four bytes. For example, `a` is byte 97, while `中` is three bytes, hex `E4 B8 AD`.
