@@ -196,18 +196,6 @@ assert torch.equal(y, x)
 
 The test intentionally leaves norm and input projections intact. It checks residual placement, not general attention correctness. For numerical debugging, log per-layer activation RMS, maximum absolute values, gradient norms during training, and whether nonfinite values first appear in normalization, attention, or the FFN. Compare a small FP32 reference before changing epsilon, dtype or model architecture.
 
-## Summary
-
-A decoder block combines a residual stream, causal attention, normalization and a position-wise nonlinear FFN. Attention communicates across positions, FFN transforms each position, and residual additions preserve model width. LayerNorm centers and scales; RMSNorm scales without centering. Pre-norm and post-norm differ in both forward and gradient paths. SwiGLU gates one learned projection with another.
-
-## Knowledge checks
-
-1. Calculate LayerNorm and RMSNorm of [2,0] with unit scales, zero shift and negligible epsilon.
-2. Derive a gated FFN's parameter count for d=768, m=2048, without bias.
-3. Explain why residual branches must return model width even if their intermediate dimensions differ.
-4. Explain why changing pre-norm to post-norm invalidates the original checkpoint function.
-5. Verify the identity-branch test, then perturb a future token and check whether earlier hidden states change.
-
 ## Engineering practice
 
 Compare Block.forward with the [pinned `LlamaDecoderLayer` implementation](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/llama/modeling_llama.py). Verify that zeroing both residual branches leaves the input unchanged. Changing normalization placement alters activation statistics and checkpoint compatibility. Residuals help gradient flow but do not guarantee numerical stability.
@@ -219,6 +207,18 @@ Trace `Block` in the shared implementation, then run the focused test. See the [
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_logits_causality_and_tying
 ```
+
+## Summary
+
+A decoder block combines a residual stream, causal attention, normalization and a position-wise nonlinear FFN. Attention communicates across positions, FFN transforms each position, and residual additions preserve model width. LayerNorm centers and scales; RMSNorm scales without centering. Pre-norm and post-norm differ in both forward and gradient paths. SwiGLU gates one learned projection with another.
+
+## Knowledge checks
+
+1. Calculate LayerNorm and RMSNorm of [2,0] with unit scales, zero shift and negligible epsilon.
+2. Derive a gated FFN's parameter count for d=768, m=2048, without bias.
+3. Explain why residual branches must return model width even if their intermediate dimensions differ.
+4. Explain why changing pre-norm to post-norm invalidates the original checkpoint function.
+5. Verify the identity-branch test, then perturb a future token and check whether earlier hidden states change.
 
 ## Interview questions
 

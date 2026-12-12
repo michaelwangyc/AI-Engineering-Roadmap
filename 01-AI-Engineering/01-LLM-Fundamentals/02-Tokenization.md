@@ -51,7 +51,7 @@ The production byte version uses 256 base symbols rather than the illustrative a
 
 BPE greedily learns frequent adjacent merges. WordPiece commonly uses a vocabulary of subwords and longest-match-first segmentation at inference (often with continuation markers such as ##); its training criterion is not simply raw BPE pair count. Exact WordPiece training recipes vary. For example, given ["play","##ing","##er"] and the appropriate vocabulary, "playing" becomes ["play","##ing"]. If no complete segmentation exists, an unknown token may be emitted.
 
-A unigram tokenizer begins with candidate pieces, assigns probabilities to them, and chooses a segmentation with maximum product of piece probabilities (or minimum summed negative log probability). Suppose possible segmentations of "abc" are [ab,c] and [a,bc], with probabilities .3×.2=.06 and .1×.4=.04. The former wins under this toy model. Training prunes pieces while preserving likelihood. SentencePiece is a tokenizer toolkit that supports BPE and unigram, can operate on raw sentences, and represents whitespace explicitly; it is not a third synonym for BPE.
+A unigram tokenizer begins with candidate pieces, assigns probabilities to them, and chooses a segmentation with maximum product of piece probabilities (or minimum summed negative log probability). Suppose possible segmentations of "abc" are [ab,c] and [a,bc], with probabilities $0.3\times0.2=0.06$ and $0.1\times0.4=0.04$. The former wins under this toy model. Training prunes pieces while preserving likelihood. SentencePiece is a tokenizer toolkit that supports BPE and unigram, can operate on raw sentences, and represents whitespace explicitly; it is not a third synonym for BPE.
 
 ### 5. Special tokens, templates and deployment
 

@@ -129,7 +129,7 @@ $$
 Step 5: aggregate values.
 
 $$
-O=AV\approx\begin{bmatrix}2&0\\0.660476&2.679047\end{bmatrix}.
+O=AV\approx\begin{bmatrix}2&0\\0.660477&2.679046\end{bmatrix}.
 $$
 
 The first output uses only its own value. The second reads both. Note that output shape is T×d_v, not T×T; the T×T matrix is weights. The real learned projection matrices are not identity matrices and the weights above are teaching numbers, not measurements from a trained model.
@@ -149,7 +149,7 @@ out, weights = causal_attention(q, k, v)
 assert np.allclose(weights.sum(axis=-1), 1)
 assert weights[0, 1] == 0
 assert np.allclose(out[0], [2., 0.])
-assert np.allclose(out[1], [0.660476, 2.679047], atol=1e-6)
+assert np.allclose(out[1], [0.660477, 2.679046], atol=1e-6)
 ```
 
 Use the PyTorch SDPA comparison test in the engineering section below. Add a test with at least three positions, perturb a future token's K and V, and verify earlier rows remain identical. Test a non-square value width and large finite scores, and confirm all valid rows sum to one. Different libraries use different boolean mask conventions; check the API, not intuition.
@@ -161,18 +161,6 @@ Computing QKᵀ needs O(T²d_k) arithmetic and AV needs O(T²d_v). The explicit 
 FlashAttention uses tiling and online softmax to reduce materialized intermediates and memory traffic while computing dense attention (up to floating-point rounding). It does not generally turn dense attention into linear arithmetic. Sliding-window or sparse attention changes the allowed interactions and has different quality/cost trade-offs. During decoding, query length can be one while key length grows; KV caching avoids repeating old projections, not reading the entire history (Lesson 12).
 
 Attention weights are not automatically faithful explanations of model decisions: values, output projections and later layers also matter. Inspect weights as one diagnostic signal rather than claiming that a large weight proves a specific reasoning step.
-
-## Summary
-
-Attention creates input-dependent weights from learned query/key projections, then aggregates value vectors. Scale the scores, mask illegal keys before softmax, normalize each query independently, and multiply by V. Causality prevents future leakage. Dense attention has quadratic score complexity in sequence length; efficient kernels improve memory behavior without necessarily changing the math.
-
-## Knowledge checks and exercises
-
-1. For X:[5,768], W_Q:[768,64], W_K:[768,64], W_V:[768,32], derive Q, K, V, scores and output shapes.
-2. Calculate the second row in Part 4 without a causal mask; explain why that row is unchanged but the first row changes.
-3. Derive why scaling by d_k rather than its square root would give variance 1/d_k under the toy assumptions.
-4. Implement the future-token perturbation test; explain why passing only a shape test cannot establish causality.
-5. Explain in English when a longer context can increase latency even if the model parameter count is unchanged.
 
 ## Engineering practice
 
@@ -202,6 +190,18 @@ flowchart LR
 
 Each output row is a convex combination of values before output projection. Adding a constant to all allowed scores of one row cancels in its softmax. Multiplying masked logits by zero would instead give masked keys a finite score, allowing them to receive nonzero weight.
 
+## Summary
+
+Attention creates input-dependent weights from learned query/key projections, then aggregates value vectors. Scale the scores, mask illegal keys before softmax, normalize each query independently, and multiply by V. Causality prevents future leakage. Dense attention has quadratic score complexity in sequence length; efficient kernels improve memory behavior without necessarily changing the math.
+
+## Knowledge checks and exercises
+
+1. For X:[5,768], W_Q:[768,64], W_K:[768,64], W_V:[768,32], derive Q, K, V, scores and output shapes.
+2. Calculate the second row in Part 4 without a causal mask; explain why that row is unchanged but the first row changes.
+3. Derive why scaling by d_k rather than its square root would give variance 1/d_k under the toy assumptions.
+4. Implement the future-token perturbation test; explain why passing only a shape test cannot establish causality.
+5. Explain in English when a longer context can increase latency even if the model parameter count is unchanged.
+
 ## Interview questions
 
 1. Why divide by the square root of head width? How would a test distinguish a reversed causal mask from a shape bug?
@@ -212,3 +212,4 @@ Each output row is a convex combination of values before output projection. Addi
 
 - [Transformer paper](https://arxiv.org/abs/1706.03762)
 - [PyTorch SDPA](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)
+- [FlashAttention](https://arxiv.org/abs/2205.14135)

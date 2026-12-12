@@ -133,17 +133,6 @@ assert torch.equal(x, restored)
 
 Next use the existing cached-chunks test to check full-prefix and incremental logits. In experiments.py compare cache bytes for KV heads 1, 2 and 4 at fixed query-head count. Because independently initialized networks differ, compare theoretical payload and correctness within each model, not their task accuracy as if only KV heads changed. Benchmark warmups, repeat measurements, and report hardware and dtype.
 
-## Summary
-
-MHA uses separate attention distributions in learned subspaces, concatenates their outputs and applies an output projection. GQA and MQA share key/value heads while retaining query heads. KV cache payload scales with KV head count. Shape correctness and performance require separate validation.
-
-## Knowledge checks
-
-1. With d=1024, H_q=16 and H_kv=4, derive all projection/head shapes and the attention parameter count.
-2. Which KV head does query head 13 use in this configuration?
-3. Why does GQA not automatically divide dense attention arithmetic by four?
-4. Write a sentinel-value test that detects an omitted transpose when combining heads.
-
 ## Engineering practice
 
 Trace reshape, head transpose, KV grouping and output flatten in LlamaAttention. The lab stores compact KV but repeats it for SDPA, which can allocate intermediates. Real throughput depends on the kernel and whether it reuses shared KV efficiently. Check split/merge with distinct sentinel values per head.
@@ -155,6 +144,17 @@ Trace `Attention` in the shared implementation, then run the focused test. See t
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_cached_chunks_and_storage
 ```
+
+## Summary
+
+MHA uses separate attention distributions in learned subspaces, concatenates their outputs and applies an output projection. GQA and MQA share key/value heads while retaining query heads. KV cache payload scales with KV head count. Shape correctness and performance require separate validation.
+
+## Knowledge checks
+
+1. With d=1024, H_q=16 and H_kv=4, derive all projection/head shapes and the attention parameter count.
+2. Which KV head does query head 13 use in this configuration?
+3. Why does GQA not automatically divide dense attention arithmetic by four?
+4. Write a sentinel-value test that detects an omitted transpose when combining heads.
 
 ## Interview questions
 

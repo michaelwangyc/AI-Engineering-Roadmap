@@ -185,18 +185,6 @@ KV cache stores keys after rotation. If prefill processed four tokens at positio
 
 Compare full-sequence logits with token-by-token or multi-token-chunk decoding at matching positions. Verify the earliest divergence, not just the final generated string. Then deliberately reset the position offset in a local copy and test whether the invariant fails. For relative-position tests use fixed input vectors and compare their scores after a common shift; use dtype-appropriate tolerances.
 
-## Summary
-
-Position mechanisms give attention explicit order or distance structure. Learned absolute embeddings use a position table; sinusoidal encodings add fixed multi-frequency vectors; RoPE rotates Q/K pairs to produce relative-position-sensitive dot products; ALiBi adds a distance bias. Causal masking still determines legal visibility. Extended context needs empirical validation, and cached decoding must preserve the trained positional convention and correct absolute offsets.
-
-## Knowledge checks
-
-1. Explain permutation equivariance without a mask and why a fixed causal mask changes the argument.
-2. For sinusoidal width d=4, derive the two frequencies and the position-zero vector.
-3. Prove R(a)ᵀR(b)=R(b−a), then apply it to two RoPE pairs.
-4. Explain why norm preservation does not mean the attention scores are unchanged.
-5. A model passes prefill tests but fails after the first cached decode step. List position-specific hypotheses and propose a full-vs-cached regression test.
-
 ## Engineering practice
 
 The lab pairs adjacent features. The pinned Llama implementation rotates halves; changing pairing conventions requires compatible projection weights. Cached keys have already been rotated, so rotate new keys and queries at their absolute offset. A longer configured window can still degrade quality; evaluate accuracy by position and length after applying any RoPE scaling.
@@ -209,6 +197,18 @@ Trace `rope` in the shared implementation, then run the focused test. See the [e
 python -m unittest -v test_fundamentals.FundamentalsTests.test_rope_relative_position
 ```
 
+## Summary
+
+Position mechanisms give attention explicit order or distance structure. Learned absolute embeddings use a position table; sinusoidal encodings add fixed multi-frequency vectors; RoPE rotates Q/K pairs to produce relative-position-sensitive dot products; ALiBi adds a distance bias. Causal masking still determines legal visibility. Extended context needs empirical validation, and cached decoding must preserve the trained positional convention and correct absolute offsets.
+
+## Knowledge checks
+
+1. Explain permutation equivariance without a mask and why a fixed causal mask changes the argument.
+2. For sinusoidal width d=4, derive the two frequencies and the position-zero vector.
+3. Prove R(a)ᵀR(b)=R(b−a), then apply it to two RoPE pairs.
+4. Explain why norm preservation does not mean the attention scores are unchanged.
+5. A model passes prefill tests but fails after the first cached decode step. List position-specific hypotheses and propose a full-vs-cached regression test.
+
 ## Interview questions
 
 1. Why does RoPE encode relative position? Why can prefill pass while incremental decode fails?
@@ -220,3 +220,4 @@ python -m unittest -v test_fundamentals.FundamentalsTests.test_rope_relative_pos
 - [Transformer sinusoidal positions](https://arxiv.org/abs/1706.03762)
 - [RoFormer](https://arxiv.org/abs/2104.09864)
 - [Position interpolation](https://arxiv.org/abs/2306.15595)
+- [ALiBi](https://arxiv.org/abs/2108.12409)

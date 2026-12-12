@@ -185,18 +185,6 @@ KV Cache 保存的是旋转后的 Key。若 Prefill 已处理位置 0、1、2、
 
 对比完整序列与逐 token 或多 token 分块解码的 logits，必须保证位置一致。定位首次出现差异的步骤，而不是只比较最终生成文本。在本地副本故意重置位置偏移，测试一致性断言是否失败。验证相对位置时固定输入向量，对两位置同时平移后比较分数，并采用适合数据类型的误差容限。
 
-## 课程总结（Summary）
-
-位置机制让 Attention 具有显式顺序或距离结构。可学习绝对位置嵌入使用位置表，正弦编码加上多频率向量，RoPE 旋转 Q/K 特征对以产生依赖相对位置的点积，ALiBi 添加距离偏置。因果掩码仍决定可见性。上下文扩展必须实测，缓存解码要保持训练时的位置约定和正确偏移。
-
-## 知识检查（Knowledge Checks）
-
-1. 解释无掩码时的置换等变性，为什么固定因果掩码改变该结论？
-2. 正弦编码 d=4 时，推导两个频率和位置零向量。
-3. 证明 R(a)ᵀR(b)=R(b−a)，再应用于两组 RoPE 特征对。
-4. 为什么旋转保持范数，却不意味着 Attention 分数保持不变？
-5. 模型 Prefill 正常，但第一次缓存 Decode 后失败。列出与位置相关的假设，并设计完整与缓存路径的一致性回归测试。
-
 ## 工程实践
 
 实验配对相邻通道，固定版本 Llama 源码则对半配对；更改配对约定需要兼容的投影权重。缓存中的键已经旋转，因此新键和查询必须用带偏移的绝对位置旋转。增大配置窗口仍可能降低质量；应用 RoPE 缩放后，应按位置和长度分层评估准确性。
@@ -209,6 +197,18 @@ KV Cache 保存的是旋转后的 Key。若 Prefill 已处理位置 0、1、2、
 python -m unittest -v test_fundamentals.FundamentalsTests.test_rope_relative_position
 ```
 
+## 课程总结（Summary）
+
+位置机制让 Attention 具有显式顺序或距离结构。可学习绝对位置嵌入使用位置表，正弦编码加上多频率向量，RoPE 旋转 Q/K 特征对以产生依赖相对位置的点积，ALiBi 添加距离偏置。因果掩码仍决定可见性。上下文扩展必须实测，缓存解码要保持训练时的位置约定和正确偏移。
+
+## 知识检查（Knowledge Checks）
+
+1. 解释无掩码时的置换等变性，为什么固定因果掩码改变该结论？
+2. 正弦编码 d=4 时，推导两个频率和位置零向量。
+3. 证明 R(a)ᵀR(b)=R(b−a)，再应用于两组 RoPE 特征对。
+4. 为什么旋转保持范数，却不意味着 Attention 分数保持不变？
+5. 模型 Prefill 正常，但第一次缓存 Decode 后失败。列出与位置相关的假设，并设计完整与缓存路径的一致性回归测试。
+
 ## 面试题
 
 1. 为何 RoPE 能编码相对位置？为何预填充正常而增量解码失效？
@@ -220,3 +220,4 @@ python -m unittest -v test_fundamentals.FundamentalsTests.test_rope_relative_pos
 - [Transformer sinusoidal positions](https://arxiv.org/abs/1706.03762)
 - [RoFormer](https://arxiv.org/abs/2104.09864)
 - [Position interpolation](https://arxiv.org/abs/2306.15595)
+- [ALiBi](https://arxiv.org/abs/2108.12409)

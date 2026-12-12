@@ -86,7 +86,7 @@ $$
 
 ## Part 4 — MHA、MQA 与 GQA
 
-设 H_q 个查询头、H_kv 个 KV 头，d_h=d/H_q，且 H_q 能整除于 H_kv 的倍数（即 H_q % H_kv=0）。MHA 中 H_kv=H_q；多查询注意力（Multi-Query Attention，MQA）使用一个 KV 头；分组查询注意力（Grouped-Query Attention，GQA）让一组查询头共用一个 KV 头。查询头编号从 0 开始：
+设 H_q 个查询头、H_kv 个 KV 头，d_h=d/H_q，且 H_q 必须能被 H_kv 整除（即 H_q % H_kv=0）。MHA 中 H_kv=H_q；多查询注意力（Multi-Query Attention，MQA）使用一个 KV 头；分组查询注意力（Grouped-Query Attention，GQA）让一组查询头共用一个 KV 头。查询头编号从 0 开始：
 
 $$
 g=H_q/H_{kv},\qquad \operatorname{kv}(h)=\lfloor h/g\rfloor.
@@ -133,17 +133,6 @@ assert torch.equal(x, restored)
 
 再用现有 cached-chunks 测试检查完整前缀与增量 logits 是否一致。在 experiments.py 中固定查询头数，比较 KV 头数 1、2、4 的缓存字节数。独立初始化的网络不同，应比较理论载荷及各模型内部的正确性，不能假装只改变 KV 头就能公平比较任务准确率。基准测试需预热、重复测量，并记录硬件和数据类型。
 
-## 课程总结（Summary）
-
-MHA 在多个可学习子空间中产生独立注意力分布，拼接后执行输出投影。GQA 和 MQA 在保留查询头的同时共享 KV 头。KV Cache 有效载荷与 KV 头数成正比。张量正确性和性能需要分别验证。
-
-## 知识检查（Knowledge Checks）
-
-1. d=1024、H_q=16、H_kv=4 时，推导各投影和头张量形状及参数量。
-2. 该配置下查询头 13 使用哪个 KV 头？
-3. 为什么 GQA 不会自动将稠密注意力算术量降为四分之一？
-4. 设计带独特哨兵值（sentinel value）的测试，检测合并头时遗漏转置的错误。
-
 ## 工程实践
 
 在 LlamaAttention 中追踪 reshape、头维度转置、KV 分组和输出展平。实验存储紧凑 KV，但调用 SDPA 时会复制 KV，可能分配中间张量。实际吞吐量受内核及共享 KV 的复用效率影响。可以给每个头放入不同的哨兵值来检查拆分和拼接。
@@ -155,6 +144,17 @@ MHA 在多个可学习子空间中产生独立注意力分布，拼接后执行�
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_cached_chunks_and_storage
 ```
+
+## 课程总结（Summary）
+
+MHA 在多个可学习子空间中产生独立注意力分布，拼接后执行输出投影。GQA 和 MQA 在保留查询头的同时共享 KV 头。KV Cache 有效载荷与 KV 头数成正比。张量正确性和性能需要分别验证。
+
+## 知识检查（Knowledge Checks）
+
+1. d=1024、H_q=16、H_kv=4 时，推导各投影和头张量形状及参数量。
+2. 该配置下查询头 13 使用哪个 KV 头？
+3. 为什么 GQA 不会自动将稠密注意力算术量降为四分之一？
+4. 设计带独特哨兵值（sentinel value）的测试，检测合并头时遗漏转置的错误。
 
 ## 面试题
 

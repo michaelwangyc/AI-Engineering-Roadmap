@@ -196,18 +196,6 @@ assert torch.equal(y, x)
 
 测试保留归一化与输入投影，仅检查残差布局，不代表验证了所有 Attention 行为。数值排错时记录逐层激活 RMS、最大绝对值、训练梯度范数，定位非有限值最先出现在归一化、Attention 还是 FFN。在修改 epsilon、精度或架构前，先用小规模 FP32 参考对照。
 
-## 课程总结（Summary）
-
-Decoder Block 结合残差流、因果 Attention、归一化及逐位置非线性 FFN。Attention 跨位置传递信息，FFN 加工每个位置，残差加法维持模型宽度。LayerNorm 去均值再缩放，RMSNorm 不去均值。Pre-Norm 与 Post-Norm 的前向和梯度路径不同。SwiGLU 使用一个可学习投影门控另一个投影。
-
-## 知识检查（Knowledge Checks）
-
-1. 在单位缩放、零平移、忽略 epsilon 的条件下，手算 [2,0] 的 LayerNorm、RMSNorm。
-2. d=768、m=2048 时，不计偏置，推导门控 FFN 的参数量。
-3. 为什么残差分支的最终输出必须为模型宽度，而内部维度可以不同？
-4. 为什么更改 Pre-Norm 为 Post-Norm 会改变已训练检查点的函数？
-5. 验证恒等分支测试，再扰动未来 token，检查较早位置的隐藏状态是否变化。
-
 ## 工程实践
 
 比较 Block.forward 和[`LlamaDecoderLayer` 的固定版本源码](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/llama/modeling_llama.py)。将两个残差分支置零，验证输出等于输入。改变归一化位置会改变激活统计量和检查点兼容性。残差有助于梯度传播，数值稳定性仍需单独验证。
@@ -219,6 +207,18 @@ Decoder Block 结合残差流、因果 Attention、归一化及逐位置非线�
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_logits_causality_and_tying
 ```
+
+## 课程总结（Summary）
+
+Decoder Block 结合残差流、因果 Attention、归一化及逐位置非线性 FFN。Attention 跨位置传递信息，FFN 加工每个位置，残差加法维持模型宽度。LayerNorm 去均值再缩放，RMSNorm 不去均值。Pre-Norm 与 Post-Norm 的前向和梯度路径不同。SwiGLU 使用一个可学习投影门控另一个投影。
+
+## 知识检查（Knowledge Checks）
+
+1. 在单位缩放、零平移、忽略 epsilon 的条件下，手算 [2,0] 的 LayerNorm、RMSNorm。
+2. d=768、m=2048 时，不计偏置，推导门控 FFN 的参数量。
+3. 为什么残差分支的最终输出必须为模型宽度，而内部维度可以不同？
+4. 为什么更改 Pre-Norm 为 Post-Norm 会改变已训练检查点的函数？
+5. 验证恒等分支测试，再扰动未来 token，检查较早位置的隐藏状态是否变化。
 
 ## 面试题
 
