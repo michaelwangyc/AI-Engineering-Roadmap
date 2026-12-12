@@ -4,6 +4,26 @@
 
 [Index](README.md) · [← 01](01-Language-Modeling.md) · [03 →](03-Embedding.md)
 
+## Overview
+
+Lesson 01 treated tokenization as whitespace splitting. Here we build a tokenizer that can encode multilingual text and discover common multi-byte pieces from data. You need Python lists, dictionaries, and the distinction between text and the bytes that represent it. UTF-8 encodes each Unicode code point as one to four bytes. For example, `a` is byte 97, while `中` is three bytes, hex `E4 B8 AD`.
+
+## Motivation
+
+If a model is trained with one tokenizer and served with another, the same input ID can look up an unrelated embedding row. Even identical vocabulary sizes cannot reveal the mismatch. Tokenization also affects context limits and cost: a long text can fit under one tokenizer and exceed a token budget under another.
+
+## Learning objectives
+
+- Trace a round trip from Unicode text to bytes, token IDs, and decoded text.
+- Learn two BPE merges by hand and replay them on new input.
+- Diagnose mismatches in tokenizer configuration and explain the vocabulary–sequence length tradeoff.
+
+## Lesson outline
+
+1. **Mechanism** defines the byte vocabulary and distinguishes fitting merges from using them.
+2. **Math and worked example** shows how pair counts and rewrite order produce a concrete vocabulary.
+3. **Engineering practice and integrated example** rerun the trace in Python and connect its behavior to production tokenization.
+
 ## Detailed lesson: from text to model inputs
 
 ### 1. Text is not a tensor
@@ -44,31 +64,55 @@ Example: a service reserves 512 output tokens from an 8192-token context limit. 
 Implement a single pair-counting pass using Counter and compare it with ByteBPE. Explain why overlapping adjacent pairs must not be replaced twice. Test an unseen Unicode string, whitespace, an empty input, and a string containing emoji. Compare token counts for equal-length English, Chinese and code samples using the *same* tokenizer; do not generalize from one sentence. Report bytes, characters, token count and configuration. Distinguish a tokenizer trained on this tiny corpus from a production tokenizer trained on diverse data.
 
 
-## Overview
-
-Lesson 01 treated tokenization as whitespace splitting. Here we build a tokenizer that can encode multilingual text and discover common multi-byte pieces from data. You need Python lists, dictionaries, and the distinction between text and the bytes that represent it. UTF-8 encodes each Unicode code point as one to four bytes. For example, `a` is byte 97, while `中` is three bytes, hex `E4 B8 AD`.
-
-## Motivation
-
-If a model is trained with one tokenizer and served with another, the same input ID can look up an unrelated embedding row. Even identical vocabulary sizes cannot reveal the mismatch. Tokenization also affects context limits and cost: a long text can fit under one tokenizer and exceed a token budget under another.
-
-## Learning objectives
-
-- Trace a round trip from Unicode text to bytes, token IDs, and decoded text.
-- Learn two BPE merges by hand and replay them on new input.
-- Diagnose mismatches in tokenizer configuration and explain the vocabulary–sequence length tradeoff.
-
-## Lesson outline
-
-1. **Mechanism** defines the byte vocabulary and distinguishes fitting merges from using them.
-2. **Math and worked example** shows how pair counts and rewrite order produce a concrete vocabulary.
-3. **Engineering practice and integrated example** rerun the trace in Python and connect its behavior to production tokenization.
-
 ## Mechanism
 
 A tokenizer defines the discrete sample space and is part of the model contract. Byte-level byte pair encoding (BPE) starts with 256 UTF-8 byte symbols and greedily merges frequent adjacent pairs. Encoding replays learned merge priorities. Byte coverage avoids unknown characters in valid UTF-8. Unicode normalization, pre-tokenization, special-token handling and chat templates can still change token IDs substantially. SentencePiece also supports a unigram model, which selects segmentations using piece likelihoods instead of BPE merge ranks.
 
 ## Math and worked example
+
+Let the corpus contain $N$ independent sequences, with length $T_n$ for sequence $n$. The frequency of adjacent pair $(a,b)$ is:
+
+$$
+C(a,b)=\sum_{n=1}^{N}\sum_{i=1}^{T_n-1}\mathbf{1}\!\left[s_i^{(n)}=a,\ s_{i+1}^{(n)}=b\right]
+$$
+
+The indicator is 1 when the condition holds and 0 otherwise. Each iteration selects a highest-count pair, breaking ties deterministically:
+
+$$
+(a^*,b^*)\in\operatorname*{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
+$$
+
+Stop when no adjacent pair remains. After $M$ successful merges, the byte-level BPE vocabulary size (excluding special tokens) is:
+
+$$
+|\mathcal V|=256+M,\qquad M=100\implies|\mathcal V|=356
+$$
+
+The initial counts for two copies of abab are:
+
+$$
+\begin{aligned}C(a,b)&=2+2=4,\\ C(b,a)&=1+1=2.\end{aligned}
+$$
+
+A unigram model assigns probability $p(u)$ to each piece $u$. Let $\mathcal S(x)$ be the valid segmentations of text $x$. The highest-product segmentation also minimizes the sum of negative log probabilities:
+
+$$
+\begin{aligned}s^*&=\operatorname*{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\operatorname*{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
+$$
+
+
+
+$$
+\begin{aligned}P([ab,c])&=0.3\times0.2=0.06,\\P([a,bc])&=0.1\times0.4=0.04.\end{aligned}
+$$
+
+The first segmentation wins. For a context budget, let $C$ be total capacity, $R$ reserved output length, and $T$ the serialized input token count:
+
+$$
+T+R\le C,\qquad T\le8192-512=7680
+$$
+
+
 
 For pairs a and b in a sequence corpus, sum the indicator of adjacent occurrences across each independent sequence. Choose the maximal count, assign a new ID, then replace non-overlapping instances left to right. In two copies of abab, (a,b) appears four times and (b,a) twice. After one merge, abab becomes [256, 256]. Overlapping pairs can have more counted occurrences than actual replacements, as in aaa. Decode by joining bytes before converting to text.
 

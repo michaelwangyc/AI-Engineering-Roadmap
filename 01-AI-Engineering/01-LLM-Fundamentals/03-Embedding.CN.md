@@ -63,7 +63,79 @@ token ID 是地址。学习得到的嵌入（embedding）把地址映射到特�
 
 ## 数学与手算
 
-对独热行向量（one-hot row）e_i，有 e_i E = E[i]。若 E=[[1,2],[-1,3],[0,4]]，ID [2,0] 得到 [[0,4],[1,2]]。查表（gather）反向传播时把每个梯度散射（scatter）回对应行，重复 ID 的梯度相加。若 ID 2 收到 [1,0] 和 [2,3]，其输入表梯度为 [3,3]。若共享输出权重（weight tying），该行也接收输出投影的梯度。
+以下采用行向量约定。$V$ 是词表大小，$d$ 是嵌入宽度，$T$ 是序列长度，$B$ 是批大小。
+
+$$
+E\in\mathbb R^{V\times d},\qquad I\in\{0,\ldots,V-1\}^{B\times T},\qquad X_{b,t,:}=E_{I_{b,t},:}
+$$
+
+因此 $X\in\mathbb R^{B\times T\times d}$。单序列例子（省略批维度）：
+
+$$
+E=\begin{bmatrix}1&2\\-1&3\\0&4\end{bmatrix},\qquad I=[2,0,2]
+$$
+
+用独热矩阵 $O$ 选择对应的行，等价于查表：
+
+$$
+X=OE=\underbrace{\begin{bmatrix}0&0&1\\1&0&0\\0&0&1\end{bmatrix}}_{3\times3}\underbrace{\begin{bmatrix}1&2\\-1&3\\0&4\end{bmatrix}}_{3\times2}=\underbrace{\begin{bmatrix}0&4\\1&2\\0&4\end{bmatrix}}_{3\times2}
+$$
+
+查表反向传播时，所有使用同一行的梯度相加：
+
+$$
+\frac{\partial L}{\partial E_{j,:}}=\sum_{b=1}^{B}\sum_{t=1}^{T}\mathbf{1}[I_{b,t}=j]\frac{\partial L}{\partial X_{b,t,:}}
+$$
+
+
+
+$$
+\frac{\partial L}{\partial E_{2,:}}=[1,0]+[2,3]=[3,3]
+$$
+
+训练示例：目标向量 $r=[1,0]$，初始嵌入 $e=[0.2,0.4]$，学习率 $\eta=0.1$。平方损失及更新为：
+
+$$
+\begin{aligned}L(e)&=\tfrac12\|e-r\|_2^2=\tfrac12(0.64+0.16)=0.4,\\\nabla_e L&=e-r=[-0.8,0.4],\\e'&=e-\eta\nabla_eL=[0.28,0.36].\end{aligned}
+$$
+
+这是示意损失，LLM 实际通常使用下一 token 的交叉熵。负采样中令 $s=v^\top u$ 为词与上下文的点积，$\sigma(s)$ 为 sigmoid：
+
+$$
+\sigma(s)=\frac{1}{1+e^{-s}},\qquad L=-\ln\sigma(s_+)-\sum_{i=1}^{k}\ln\sigma(-s_i^-)
+$$
+
+
+
+$$
+s_+=2,\ s_1^-=-1\implies L\approx0.126928+0.313262=0.440190
+$$
+
+非零向量的余弦相似度为：
+
+$$
+\cos(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}=\frac{\sum_{j=1}^{d}a_jb_j}{\sqrt{\sum_{j=1}^{d}a_j^2}\sqrt{\sum_{j=1}^{d}b_j^2}}
+$$
+
+
+
+$$
+a=[1,0],\ b=[2,1],\ c=[-1,0]\quad\Longrightarrow\quad\cos(a,b)=\frac{2}{\sqrt5}\approx0.8944,\quad \cos(a,c)=-1
+$$
+
+共享输出权重的 LM Head：
+
+$$
+\underbrace{z}_{1\times V}=\underbrace{h}_{1\times d}\underbrace{E^\top}_{d\times V}
+$$
+
+注意共享的是参数，不是输出概率，也不会消除输出投影计算。参数量与内存：
+
+$$
+\begin{aligned}N_E&=Vd=50{,}000\times768=38{,}400{,}000,\\M_{\mathrm{FP16}}&=2N_E=76{,}800{,}000\ \text{bytes}=76.8\ \text{MB}.\end{aligned}
+$$
+
+
 
 ## 工程实践
 

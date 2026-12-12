@@ -57,7 +57,79 @@
 
 ## 数学与手算
 
-设 X:[B,T,d]、U:[d,m]、b:[m]、D:[m,d_out]。计算 A=XU+b、R=max(A,0)、Y=RD。取 X=[2,-1]、U=I、b=[-1,0]、D 为 [3,2] 的转置，隐藏行是 [1,0]，Y=3。若上游梯度为 1，则 dL/dD 为 [1,0] 的转置，dL/dA=[3,0]，因为未激活通道的 ReLU 导数为零。移除激活函数后，两个仿射变换可以合并成一个。
+令 $x$ 为输入行向量、$w$ 为权重、$b$ 为偏置。单神经元的仿射变换：
+
+$$
+z=\sum_{i=1}^{d}x_iw_i+b=2(0.5)+(-1)(-1)+0.1=2.1
+$$
+
+对 $T$ 个位置、$m$ 个输出通道，矩阵形式为：
+
+$$
+Z=XW+\mathbf1_T b,\qquad X\in\mathbb R^{T\times d},\ W\in\mathbb R^{d\times m},\ b\in\mathbb R^{1\times m},\ Z\in\mathbb R^{T\times m}
+$$
+
+堆叠仿射变换仍然是仿射变换，故需要非线性：
+
+$$
+\begin{aligned}f(x)&=xW_1+b_1,\\g(y)&=yW_2+b_2,\\g(f(x))&=x(W_1W_2)+(b_1W_2+b_2).\end{aligned}
+$$
+
+
+
+$$
+\begin{aligned}\operatorname{ReLU}(z)&=\max(0,z),\\\sigma(z)&=\frac{1}{1+e^{-z}},\\\operatorname{SiLU}(z)&=z\sigma(z),\\\operatorname{GELU}(z)&=z\Phi(z).\end{aligned}
+$$
+
+其中 $\Phi$ 是标准正态分布的累积分布函数。下面完整推导正文中的两层网络。
+
+$$
+x=\begin{bmatrix}2&-1\end{bmatrix},\quad W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix},\quad b_1=\begin{bmatrix}-1&0\end{bmatrix},\quad W_2=\begin{bmatrix}3\\2\end{bmatrix}
+$$
+
+
+
+$$
+\begin{aligned}z&=xW_1+b_1=[1,-1],\\h&=\operatorname{ReLU}(z)=[1,0],\\y&=hW_2=3,\\L&=\tfrac12(y-t)^2=\tfrac12(3-1)^2=2.\end{aligned}
+$$
+
+反向传播按链式法则逐层进行，目标 $t=1$：
+
+$$
+\begin{aligned}\frac{\partial L}{\partial y}&=y-t=2,\\\frac{\partial L}{\partial h}&=\frac{\partial L}{\partial y}W_2^\top=[6,4],\\\frac{\partial L}{\partial z}&=\frac{\partial L}{\partial h}\odot\mathbf1[z>0]=[6,4]\odot[1,0]=[6,0].\end{aligned}
+$$
+
+参数梯度由外积得到：
+
+$$
+\begin{aligned}\frac{\partial L}{\partial W_2}&=h^\top\frac{\partial L}{\partial y}=\begin{bmatrix}2\\0\end{bmatrix},\\\frac{\partial L}{\partial W_1}&=x^\top\frac{\partial L}{\partial z}=\begin{bmatrix}2\\-1\end{bmatrix}\begin{bmatrix}6&0\end{bmatrix}=\begin{bmatrix}12&0\\-6&0\end{bmatrix},\\\frac{\partial L}{\partial b_1}&=[6,0].\end{aligned}
+$$
+
+用学习率 $\eta=0.01$，同时更新全部参数：
+
+$$
+\begin{aligned}\theta'&=\theta-\eta\nabla_\theta L,\\W_1'&=\begin{bmatrix}0.88&0\\0.06&1\end{bmatrix},\quad b_1'=[-1.06,0],\quad W_2'=\begin{bmatrix}2.98\\2\end{bmatrix},\\z'&=[0.64,-1],\qquad y'=0.64(2.98)=1.9072,\\L'&=\tfrac12(1.9072-1)^2=0.41150592.\end{aligned}
+$$
+
+用有限差分验证某个标量权重 $w$ 的梯度（避开 ReLU 尖点）：
+
+$$
+\frac{\partial L}{\partial w}\approx\frac{L(w+\varepsilon)-L(w-\varepsilon)}{2\varepsilon}
+$$
+
+Transformer 的逐位置 FFN 形状与参数量（省略偏置）：
+
+$$
+X_{B\times T\times d}\ \longrightarrow\ A_{B\times T\times m}\ \longrightarrow\ \operatorname{ReLU}(A)\ \longrightarrow\ Y_{B\times T\times d}
+$$
+
+
+
+$$
+N_{\mathrm{FFN}}=2dm=2\times768\times3072=4{,}718{,}592.
+$$
+
+
 
 ## 工程实践
 

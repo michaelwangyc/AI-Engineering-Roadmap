@@ -57,7 +57,79 @@ A linear layer applies the same affine map at each token. A feed-forward network
 
 ## Math and worked example
 
-For X:[B,T,d], U:[d,m], b:[m], D:[m,d_out], compute A=XU+b, R=max(A,0), Y=RD. With X=[2,-1], U=I, b=[-1,0], D=[3,2] transposed, the hidden row is [1,0] and Y=3. For scalar upstream gradient 1, dL/dD=[1,0] transposed and dL/dA=[3,0] because the inactive channel has zero ReLU derivative. Two affine maps without the activation collapse to one.
+Let $x$ be the input, $w$ weights, and $b$ bias. A single neuron's affine map:
+
+$$
+z=\sum_{i=1}^{d}x_iw_i+b=2(0.5)+(-1)(-1)+0.1=2.1
+$$
+
+For $T$ positions and $m$ output channels:
+
+$$
+Z=XW+\mathbf1_T b,\qquad X\in\mathbb R^{T\times d},\ W\in\mathbb R^{d\times m},\ b\in\mathbb R^{1\times m},\ Z\in\mathbb R^{T\times m}
+$$
+
+Stacking affine maps still gives an affine map, motivating nonlinearity:
+
+$$
+\begin{aligned}f(x)&=xW_1+b_1,\\g(y)&=yW_2+b_2,\\g(f(x))&=x(W_1W_2)+(b_1W_2+b_2).\end{aligned}
+$$
+
+
+
+$$
+\begin{aligned}\operatorname{ReLU}(z)&=\max(0,z),\\\sigma(z)&=\frac{1}{1+e^{-z}},\\\operatorname{SiLU}(z)&=z\sigma(z),\\\operatorname{GELU}(z)&=z\Phi(z).\end{aligned}
+$$
+
+Here $\Phi$ is the standard normal CDF. Now derive the complete two-layer example from the lesson.
+
+$$
+x=\begin{bmatrix}2&-1\end{bmatrix},\quad W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix},\quad b_1=\begin{bmatrix}-1&0\end{bmatrix},\quad W_2=\begin{bmatrix}3\\2\end{bmatrix}
+$$
+
+
+
+$$
+\begin{aligned}z&=xW_1+b_1=[1,-1],\\h&=\operatorname{ReLU}(z)=[1,0],\\y&=hW_2=3,\\L&=\tfrac12(y-t)^2=\tfrac12(3-1)^2=2.\end{aligned}
+$$
+
+Backpropagate using the chain rule with target $t=1$:
+
+$$
+\begin{aligned}\frac{\partial L}{\partial y}&=y-t=2,\\\frac{\partial L}{\partial h}&=\frac{\partial L}{\partial y}W_2^\top=[6,4],\\\frac{\partial L}{\partial z}&=\frac{\partial L}{\partial h}\odot\mathbf1[z>0]=[6,4]\odot[1,0]=[6,0].\end{aligned}
+$$
+
+Parameter gradients follow from outer products:
+
+$$
+\begin{aligned}\frac{\partial L}{\partial W_2}&=h^\top\frac{\partial L}{\partial y}=\begin{bmatrix}2\\0\end{bmatrix},\\\frac{\partial L}{\partial W_1}&=x^\top\frac{\partial L}{\partial z}=\begin{bmatrix}2\\-1\end{bmatrix}\begin{bmatrix}6&0\end{bmatrix}=\begin{bmatrix}12&0\\-6&0\end{bmatrix},\\\frac{\partial L}{\partial b_1}&=[6,0].\end{aligned}
+$$
+
+With learning rate $\eta=0.01$, update all parameters using the original gradients:
+
+$$
+\begin{aligned}\theta'&=\theta-\eta\nabla_\theta L,\\W_1'&=\begin{bmatrix}0.88&0\\0.06&1\end{bmatrix},\quad b_1'=[-1.06,0],\quad W_2'=\begin{bmatrix}2.98\\2\end{bmatrix},\\z'&=[0.64,-1],\qquad y'=0.64(2.98)=1.9072,\\L'&=\tfrac12(1.9072-1)^2=0.41150592.\end{aligned}
+$$
+
+Check the derivative of a scalar weight $w$ with central finite differences away from ReLU's kink:
+
+$$
+\frac{\partial L}{\partial w}\approx\frac{L(w+\varepsilon)-L(w-\varepsilon)}{2\varepsilon}
+$$
+
+Transformer position-wise FFN shapes and parameter count (bias omitted):
+
+$$
+X_{B\times T\times d}\ \longrightarrow\ A_{B\times T\times m}\ \longrightarrow\ \operatorname{ReLU}(A)\ \longrightarrow\ Y_{B\times T\times d}
+$$
+
+
+
+$$
+N_{\mathrm{FFN}}=2dm=2\times768\times3072=4{,}718{,}592.
+$$
+
+
 
 ## Engineering practice
 

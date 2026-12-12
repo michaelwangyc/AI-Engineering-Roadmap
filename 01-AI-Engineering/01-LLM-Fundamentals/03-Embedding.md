@@ -63,7 +63,79 @@ A token ID is an address. A learned embedding maps that address to a feature vec
 
 ## Math and worked example
 
-For one-hot row e_i, e_i E = E[i]. With E=[[1,2],[-1,3],[0,4]], IDs [2,0] produce [[0,4],[1,2]]. Backprop through each gather scatters its gradient to the addressed row and adds gradients for repeated IDs. If ID 2 receives [1,0] and [2,3], its input-table gradient is [3,3]. With tied output weights it also receives gradient from the output projection.
+We use row vectors. $V$ is vocabulary size, $d$ embedding width, $T$ sequence length, and $B$ batch size.
+
+$$
+E\in\mathbb R^{V\times d},\qquad I\in\{0,\ldots,V-1\}^{B\times T},\qquad X_{b,t,:}=E_{I_{b,t},:}
+$$
+
+Thus $X\in\mathbb R^{B\times T\times d}$. A single sequence example (batch axis omitted):
+
+$$
+E=\begin{bmatrix}1&2\\-1&3\\0&4\end{bmatrix},\qquad I=[2,0,2]
+$$
+
+The one-hot matrix $O$ selects the rows, equivalently performing a lookup:
+
+$$
+X=OE=\underbrace{\begin{bmatrix}0&0&1\\1&0&0\\0&0&1\end{bmatrix}}_{3\times3}\underbrace{\begin{bmatrix}1&2\\-1&3\\0&4\end{bmatrix}}_{3\times2}=\underbrace{\begin{bmatrix}0&4\\1&2\\0&4\end{bmatrix}}_{3\times2}
+$$
+
+During lookup backpropagation, gradients from all uses of the same row are added:
+
+$$
+\frac{\partial L}{\partial E_{j,:}}=\sum_{b=1}^{B}\sum_{t=1}^{T}\mathbf{1}[I_{b,t}=j]\frac{\partial L}{\partial X_{b,t,:}}
+$$
+
+
+
+$$
+\frac{\partial L}{\partial E_{2,:}}=[1,0]+[2,3]=[3,3]
+$$
+
+Toy training example: target vector $r=[1,0]$, initial embedding $e=[0.2,0.4]$, learning rate $\eta=0.1$. Squared loss and update:
+
+$$
+\begin{aligned}L(e)&=\tfrac12\|e-r\|_2^2=\tfrac12(0.64+0.16)=0.4,\\\nabla_e L&=e-r=[-0.8,0.4],\\e'&=e-\eta\nabla_eL=[0.28,0.36].\end{aligned}
+$$
+
+This is an illustrative loss; LLMs typically use next-token cross-entropy. In negative sampling, let $s=v^\top u$ be the word-context dot product and $\sigma(s)$ the sigmoid:
+
+$$
+\sigma(s)=\frac{1}{1+e^{-s}},\qquad L=-\ln\sigma(s_+)-\sum_{i=1}^{k}\ln\sigma(-s_i^-)
+$$
+
+
+
+$$
+s_+=2,\ s_1^-=-1\implies L\approx0.126928+0.313262=0.440190
+$$
+
+Cosine similarity for nonzero vectors is:
+
+$$
+\cos(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}=\frac{\sum_{j=1}^{d}a_jb_j}{\sqrt{\sum_{j=1}^{d}a_j^2}\sqrt{\sum_{j=1}^{d}b_j^2}}
+$$
+
+
+
+$$
+a=[1,0],\ b=[2,1],\ c=[-1,0]\quad\Longrightarrow\quad\cos(a,b)=\frac{2}{\sqrt5}\approx0.8944,\quad \cos(a,c)=-1
+$$
+
+LM head with tied output weights:
+
+$$
+\underbrace{z}_{1\times V}=\underbrace{h}_{1\times d}\underbrace{E^\top}_{d\times V}
+$$
+
+Tying shares parameters, not probabilities, and does not eliminate the projection. Parameter count and memory:
+
+$$
+\begin{aligned}N_E&=Vd=50{,}000\times768=38{,}400{,}000,\\M_{\mathrm{FP16}}&=2N_E=76{,}800{,}000\ \text{bytes}=76.8\ \text{MB}.\end{aligned}
+$$
+
+
 
 ## Engineering practice
 
