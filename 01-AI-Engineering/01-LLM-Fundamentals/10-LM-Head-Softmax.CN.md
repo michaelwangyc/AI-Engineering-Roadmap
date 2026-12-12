@@ -25,7 +25,7 @@ AI Engineer 必须理解相同 prompt 为什么可能得到不同答案、高 lo
 设隐藏状态 H 为 [B,T,d]，B 为批次、T 为位置数、d 为特征宽度。输出权重 W 每行对应一个词表项，形状 [V,d]。忽略偏置：
 
 ```math
-Z=HW^\top,\qquad Z\in\mathbb R^{B\times T\times V}.
+Z=HW^\top,\qquad Z\in\mathbb{R}^{B\times T\times V}.
 ```
 
 Z 的每一行包含 V 个实数分数（logits），它们不一定为正，也没有归一化。生成下一个 token 时使用最后一个有效位置的隐藏状态；训练通常并行计算许多位置。权重共享（Weight Tying）让 W 与输入 Embedding 表共用参数。带 padding 的批次中，最后有效位置不一定是数组最后一项。
@@ -36,7 +36,7 @@ Z 的每一行包含 V 个实数分数（logits），它们不一定为正，也
 W=\begin{bmatrix}0.1&0.2&0.1\\0.2&0.1&0.3\\0.3&0.5&0.4\\0.4&0.1&0.2\end{bmatrix},
 ```
 
-mat 的分数为 1(.3)+2(.5)+3(.4)=2.5。全部 logits 为：
+mat 的分数为 $`1(0.3)+2(0.5)+3(0.4)=2.5`$。全部 logits 为：
 
 ```math
 z=hW^\top=[0.8,1.3,2.5,1.2].
@@ -58,14 +58,14 @@ p_i=\frac{\exp(z_i)}{\sum_{j=1}^V\exp(z_j)}.
 \frac{e^{z_i+c}}{\sum_j e^{z_j+c}}=\frac{e^{z_i}}{\sum_j e^{z_j}}.
 ```
 
-在有限精度下，exp(1000) 会使普通 float64 溢出。先减最大值 m=max(z)：
+在有限精度下，$`e^{1000}`$ 会使普通 float64 溢出。先减最大值 $`m=\max(z)`$：
 
 ```math
 p_i=\frac{e^{z_i-m}}{\sum_j e^{z_j-m}},\qquad
 \operatorname{LSE}(z)=m+\ln\sum_j e^{z_j-m}.
 ```
 
-LSE 即对数指数和（Log-Sum-Exp）。对数概率 log p_i=z_i-LSE(z)，因此不必先产生可能下溢的概率。
+LSE 即对数指数和（Log-Sum-Exp）。对数概率 $`\ln p_i=z_i-\operatorname{LSE}(z)`$，因此不必先产生可能下溢的概率。
 
 对 [1000,1000,999]，平移得到 [0,0,-1]：
 
@@ -87,7 +87,7 @@ L&=-\sum_i q_i\ln p_i=-\ln p_y\\
 \end{aligned}
 ```
 
-上一例若目标为第三个 token，损失 L=1+ln(2+exp(-1))≈1.861995。对 LSE 求导：
+上一例若目标为第三个 token，损失 $`L=1+\ln(2+e^{-1})\approx1.861995`$。对 LSE 求导：
 
 ```math
 \frac{\partial\operatorname{LSE}(z)}{\partial z_i}=\frac{e^{z_i}}{\sum_j e^{z_j}}=p_i.
@@ -96,22 +96,22 @@ L&=-\sum_i q_i\ln p_i=-\ln p_y\\
 所以
 
 ```math
-\frac{\partial L}{\partial z_i}=p_i-\mathbf1[i=y].
+\frac{\partial L}{\partial z_i}=p_i-\mathbf{1}[i=y].
 ```
 
 梯度约为 [0.422319,0.422319,-0.844638]。梯度下降局部提高正确目标分数，降低竞争分数。这是对 logits 的梯度，真实权重通过整个网络接收梯度。将 Softmax 概率而非原始 logits 传给 PyTorch CrossEntropyLoss 是错误：该函数把输入当 logits 再做一次归一化。
 
 ## Part 4 — 生成策略与温度
 
-语言模型定义分布，解码器选择 token。贪心解码（Greedy Decoding）取 argmax(z)，在分数与平局规则固定时是确定性的。类别采样（categorical sampling）按概率随机抽取；相同 prompt 的独立随机抽样仍可得到不同回答。
+语言模型定义分布，解码器选择 token。贪心解码（Greedy Decoding）取 $`\operatorname{arg\,max}_i z_i`$，在分数与平局规则固定时是确定性的。类别采样（categorical sampling）按概率随机抽取；相同 prompt 的独立随机抽样仍可得到不同回答。
 
-正温度 tau>0 在归一化前除以 logits：
+正温度 $`\tau>0`$ 在归一化前除以 logits：
 
 ```math
 p_i(\tau)=\frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}.
 ```
 
-对 [2,1,0]，tau=1 时约 [.6652,.2447,.0900]；tau=.5 时为 [.8668,.1173,.0159]；tau=2 时为 [.5065,.3072,.1863]。正温度保持排序但改变集中程度。温度趋零时概率集中于最大分数，直接除以零无定义。API 的 temperature=0 可能采用 Greedy 或其他确定策略。Temperature 不是事实正确性控制器。
+对 [2,1,0]，$`\tau=1`$ 时约 [.6652,.2447,.0900]；$`\tau=0.5`$ 时为 [.8668,.1173,.0159]；$`\tau=2`$ 时为 [.5065,.3072,.1863]。正温度保持排序但改变集中程度。温度趋零时概率集中于最大分数，直接除以零无定义。API 的 temperature=0 可能采用 Greedy 或其他确定策略。Temperature 不是事实正确性控制器。
 
 Top-k 保留分数最高的 k 个 token，将其他分数屏蔽为负无穷，再归一化。k=2、原概率 [.50,.30,.15,.05] 时变为 [.625,.375,0,0]。平局需要固定选择规则。
 
@@ -133,7 +133,7 @@ Top-p（Nucleus Sampling）保留按概率降序排列后累计质量首次达�
 
 ```math
 p_i^{\mathrm{allowed}}=
-\frac{\mathbf1[i\in S]e^{z_i}}{\sum_{j\in S}e^{z_j}}.
+\frac{\mathbf{1}[i\in S]e^{z_i}}{\sum_{j\in S}e^{z_j}}.
 ```
 
 S 为合法 token 集合，假设非空。本章 constrained_greedy 用有限字符串集合演示原理，不是生产 JSON Grammar。允许 abc、abd 时，前缀 a 之后的完整片段 bc、bd 合法，z 不合法，EOS 也过早。字节级 Tokenizer 可能切断字符或一个 token 含多个语法字符，因此一般不能只按单字符检查。
@@ -163,18 +163,6 @@ print(np.bincount(samples, minlength=len(z)) / len(samples))
 
 扩展 Top-k、Temperature、确定性平局和非法候选检测。固定种子有助于复现，但不保证跨硬件或跨版本完全确定。使用合理的采样误差容限，将实测频率与理论概率比较。
 
-## 课程总结（Summary）
-
-LM Head 将隐藏状态映射为词表 logits。稳定 Softmax 得到概率，Log-Sum-Exp 支持交叉熵，其梯度是概率减目标。生成策略决定下一 token 的选择。Temperature、Top-k、Top-p 改变采样，Beam Search 保留部分序列，语法约束限制语法却不能保证真值或授权。
-
-## 知识检查（Knowledge Checks）
-
-1. 宽度 1024、词表 50,000 时，推导 LM Head 形状。
-2. 证明 Softmax 对常数平移不变。
-3. 对 logits [0,0,0]、目标 1，计算损失与 logits 梯度。
-4. 对 [.6,.2,.15,.05] 应用 Top-k=2 和 Top-p=.8，解释阈值边界。
-5. 设计测试区分非法 JSON、截断 JSON 与语法合法但操作越权的 JSON。
-
 ## 工程实践
 
 解码选择下一个 token 时，只需投影最后一个隐藏行；教师强制（teacher forcing）训练则计算许多位置的损失。查看 cross_entropy，并对比从 log-softmax 取目标值再取负的结果。按模式约束解码时，在抽样前遮蔽非法词表项；一个 token 片段可能包含多个语法字符。
@@ -186,6 +174,18 @@ LM Head 将隐藏状态映射为词表 logits。稳定 Softmax 得到概率，Lo
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_stability_and_preference_margin
 ```
+
+## 课程总结（Summary）
+
+LM Head 将隐藏状态映射为词表 logits。稳定 Softmax 得到概率，Log-Sum-Exp 支持交叉熵，其梯度是概率减目标。生成策略决定下一 token 的选择。Temperature、Top-k、Top-p 改变采样，Beam Search 保留部分序列，语法约束限制语法却不能保证真值或授权。
+
+## 知识检查（Knowledge Checks）
+
+1. 宽度 1024、词表 50,000 时，推导 LM Head 形状。
+2. 证明 Softmax 对常数平移不变。
+3. 对 logits [0,0,0]、目标 1，计算损失与 logits 梯度。
+4. 对 [.6,.2,.15,.05] 应用 Top-k=2 和 Top-p=.8，解释阈值边界。
+5. 设计测试区分非法 JSON、截断 JSON 与语法合法但操作越权的 JSON。
 
 ## 面试题
 

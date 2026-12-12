@@ -51,7 +51,7 @@ Perplexity is the exponential of mean token NLL; lower is better on the same sco
 
 In SFT, an example may contain system, user, assistant and end-of-turn tokens. The prompt tokens remain visible as context, even if their target positions are excluded from the loss. A loss mask and an attention mask solve different problems. For a toy target stream [user_text,assistant_marker,answer,EOS], the loss mask might be [0,0,1,1] depending on the intended template; EOS is scored here. Align the mask with shifted labels, not merely the input array.
 
-If microbatch A has two scored tokens with loss sum 2, and microbatch B has eight with loss sum 4, the combined loss is (2+4)/(2+8)=0.6, not the mean of 1 and 0.5 (0.75). Normalize accumulated gradients by the total scored token count to match the desired objective. If no token is scored, reject or explicitly skip that batch rather than dividing by zero.
+If microbatch A has two scored tokens with loss sum 2, and microbatch B has eight with loss sum 4, the combined loss is $`\frac{2+4}{2+8}=0.6`$, not the mean of 1 and 0.5 (0.75). Normalize accumulated gradients by the total scored token count to match the desired objective. If no token is scored, reject or explicitly skip that batch rather than dividing by zero.
 
 ## Part 3 — Optimization
 
@@ -103,16 +103,22 @@ If the reward gap is 1, predicted preference probability is about 0.731 and loss
 A typical reward-model RLHF pipeline uses SFT as initialization, learns a reward model, then samples responses from a policy and improves expected reward with a reference-policy constraint. An illustrative objective is
 
 ```math
-J(\theta)=\mathbb E_{x,y\sim\pi_\theta}[r(x,y)]
--\beta\,\mathbb E_x[D_{\mathrm{KL}}(\pi_\theta(\cdot|x)\|\pi_{\mathrm{ref}}(\cdot|x))].
+J(\theta)=\mathbb{E}_{x\sim D,\,y\sim\pi_\theta(\cdot\mid x)}[r(x,y)]
+-\beta\,\mathbb{E}_x[D_{\mathrm{KL}}(\pi_\theta(\cdot|x)\|\pi_{\mathrm{ref}}(\cdot|x))].
 ```
 
 KL regularization discourages moving too far from a reference; beta controls that trade-off. It does not ensure alignment. Reward hacking, distribution shift and poor reward calibration remain possible.
 
-PPO (Proximal Policy Optimization) is one policy optimization method. At a sampled action/token, define the probability ratio rho between new and old sampling policies and estimated advantage A. Its clipped surrogate (to maximize) is
+PPO (Proximal Policy Optimization) is one policy optimization method. At a sampled action/token, define the probability ratio rho between new and old sampling policies and estimated advantage A. For sampled action a and state s, the probability ratio is:
 
 ```math
-L_{\mathrm{clip}}=\mathbb E\!\left[\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
+\rho=\frac{\pi_\theta(a\mid s)}{\pi_{\mathrm{old}}(a\mid s)}
+```
+
+Its clipped surrogate (to maximize) is
+
+```math
+L_{\mathrm{clip}}=\mathbb{E}\!\left[\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
 ```
 
 For A=1, rho=1.4, epsilon=.2, the unclipped term is 1.4 and the clipped term 1.2, so the minimum is 1.2. With negative advantage the clipping behavior differs; this is not a hard guarantee on every parameter update or the KL divergence. Practical RLHF also needs advantage estimates, reward handling, rollout sampling and often a value model. We do not implement distributed PPO in the AI Engineer track.
@@ -131,7 +137,7 @@ L_{\mathrm{DPO}}=-\ln\sigma(\beta m)
 =\operatorname{softplus}(-\beta m).
 ```
 
-If the policy gap is 2, reference gap 1, and beta=.5, the margin is 1 and loss is -ln(sigmoid(.5))≈.474077. At zero margin the loss is ln2. Its derivative is
+If the policy gap is 2, reference gap 1, and $`\beta=0.5`$, the margin is 1 and loss is -ln(sigmoid(.5))≈.474077. At zero margin the loss is ln2. Its derivative is
 
 ```math
 \frac{\partial L_{\mathrm{DPO}}}{\partial m}
@@ -140,13 +146,13 @@ If the policy gap is 2, reference gap 1, and beta=.5, the margin is 1 and loss i
 
 Gradient descent encourages a larger relative preference margin. Completion log likelihood sums conditional token log probabilities; preserve consistent masking and account for length effects. DPO does not guarantee that absolute preferred-response probability increases or factual errors disappear.
 
-Group Relative Policy Optimization (GRPO) samples several responses per prompt and estimates a relative reward signal within the group rather than relying on a separately trained value critic in the original formulation. For group rewards r_i, a simplified normalized advantage is
+Group Relative Policy Optimization (GRPO) samples several responses per prompt and estimates a relative reward signal within the group rather than relying on a separately trained value critic in the original formulation. For group rewards $`r_i`$, a simplified normalized advantage is
 
 ```math
 A_i=\frac{r_i-\bar r}{s_r+\epsilon}.
 ```
 
-For [0,1,2], using population standard deviation sqrt(2/3) and negligible epsilon, advantages are approximately [-1.224745,0,1.224745]. Equal rewards provide no relative discrimination under this formula. GRPO combines such signals with policy-ratio optimization and reference regularization in common variants. Verifiable rewards are useful for tasks with checkable outcomes, but an exploitable verifier or poorly specified rubric can reward wrong behavior. Sampling multiple completions adds compute.
+For [0,1,2], using population standard deviation $`\sqrt{2/3}`$ and negligible epsilon, advantages are approximately [-1.224745,0,1.224745]. Equal rewards provide no relative discrimination under this formula. GRPO combines such signals with policy-ratio optimization and reference regularization in common variants. Verifiable rewards are useful for tasks with checkable outcomes, but an exploitable verifier or poorly specified rubric can reward wrong behavior. Sampling multiple completions adds compute.
 
 | Method | Main learning signal | Distinguishing feature |
 | --- | --- | --- |
@@ -161,7 +167,7 @@ Full fine-tuning updates all or most model weights. Low-Rank Adaptation (LoRA) f
 
 ```math
 W'=W+\frac{\alpha}{r}BA,\quad
-A\in\mathbb R^{r\times in},\quad B\in\mathbb R^{out\times r}.
+A\in\mathbb{R}^{r\times in},\quad B\in\mathbb{R}^{out\times r}.
 ```
 
 The update has rank at most r. For a square 4096 layer with rank 8,
@@ -204,19 +210,6 @@ assert chosen.grad.item() < 0
 
 The preference scores are synthetic log-likelihood differences; they are not a preference training run. Extend the experiment with a held-out dataset, correct masks, baseline checkpoint, multiple seeds, task-specific metrics and a record of failed examples. Do not report results before running it.
 
-## Summary
-
-Pretraining learns token prediction; SFT learns demonstrations; preference and reinforcement methods shape relative behavior. Teacher forcing, causal masks and loss masks serve distinct roles. DPO compares policy and reference gaps, while GRPO uses group-relative reward signals. LoRA reduces trainable weight count; QLoRA additionally reduces frozen base storage. Choose adaptation based on the actual failure mode and validate on independent data.
-
-## Knowledge checks
-
-1. Shift the labels of five tokens and construct a completion-only loss mask.
-2. Compute combined token NLL from two unequal microbatches.
-3. Explain why low training perplexity does not prove factual accuracy.
-4. Compute DPO loss and gradient sign for margin -1 and beta .5.
-5. Calculate LoRA parameters for a 1024×4096 weight and rank 16.
-6. Explain when to use RAG rather than fine-tuning, and how to evaluate each.
-
 ## Engineering practice
 
 Inspect the lab's shifts, gradients and DPO margin separately. A production masked loss should divide by the count of scored tokens, including across microbatches when accumulating gradients. Hold out data by source and near-duplicates, inspect completion masks, and track preference accuracy alongside task-specific regressions. An overfit synthetic trace verifies optimization plumbing only.
@@ -229,6 +222,19 @@ Trace `next_token_loss and dpo_loss` in the shared implementation, then run the 
 python -m unittest -v test_fundamentals.FundamentalsTests.test_shifted_loss_and_gradients
 ```
 
+
+## Summary
+
+Pretraining learns token prediction; SFT learns demonstrations; preference and reinforcement methods shape relative behavior. Teacher forcing, causal masks and loss masks serve distinct roles. DPO compares policy and reference gaps, while GRPO uses group-relative reward signals. LoRA reduces trainable weight count; QLoRA additionally reduces frozen base storage. Choose adaptation based on the actual failure mode and validate on independent data.
+
+## Knowledge checks
+
+1. Shift the labels of five tokens and construct a completion-only loss mask.
+2. Compute combined token NLL from two unequal microbatches.
+3. Explain why low training perplexity does not prove factual accuracy.
+4. Compute DPO loss and gradient sign for margin -1 and beta .5.
+5. Calculate LoRA parameters for a $`1024\times4096`$ weight and rank 16.
+6. Explain when to use RAG rather than fine-tuning, and how to evaluate each.
 
 ## Interview questions
 

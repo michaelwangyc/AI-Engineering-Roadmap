@@ -39,7 +39,7 @@ Prefill parallelizes across the known prompt positions under the causal mask. De
 
 At layer l, each hidden row produces query, key and value projections. Because a causal decoder cannot use future tokens, appending a new token does not alter earlier hidden rows in an ideal deterministic forward pass with consistent positions and attention semantics. Their K/V projections can be reused at every layer.
 
-Let K_old and V_old store the previous n positions. Compute q_new, k_new, v_new only for the new row; concatenate the new projections:
+Let $`K_{\mathrm{old}}`$ and $`V_{\mathrm{old}}`$ store the previous n positions. Compute $`q_{\mathrm{new}}`$, $`k_{\mathrm{new}}`$, $`v_{\mathrm{new}}`$ only for the new row; concatenate the new projections:
 
 ```math
 K_{\mathrm{all}}=[K_{\mathrm{old}};k_{\mathrm{new}}],
@@ -70,7 +70,7 @@ Recomputing the old keys and values yields the same result, provided old represe
 
 ## Part 3 — Complexity: what caching saves and what it does not
 
-For dense attention with sequence length n and head width d_h, full-prefix recomputation performs O(n²d_h) score/aggregation work per head and recomputes old projections and FFNs. With one new query against n keys, the attention portion is O(nd_h), plus the new token's projections and FFN. Thus a cache eliminates redundant historical computation, not the need to read history.
+For dense attention with sequence length n and head width $`d_h`$, full-prefix recomputation performs $`\mathcal O(n^2d_h)`$ score/aggregation work per head and recomputes old projections and FFNs. With one new query against n keys, the attention portion is $`\mathcal O(nd_h)`$, plus the new token's projections and FFN. Thus a cache eliminates redundant historical computation, not the need to read history.
 
 For a prompt of P tokens and N subsequent consumed decode tokens, compare attention arithmetic schematically:
 
@@ -86,7 +86,7 @@ Long prompt prefill often has substantial matrix-multiplication work; low-batch 
 
 ## Part 4 — KV cache memory
 
-For B equally long sequences, L decoder layers, T cached tokens per sequence, H_kv KV heads, head dimension d_h and s bytes per element, K and V each hold B×H_kv×T×d_h elements per layer.
+For B equally long sequences, L decoder layers, T cached tokens per sequence, $`H_{kv}`$ KV heads, head dimension $`d_h`$ and s bytes per element, K and V each hold $`B\times H_{kv}\times T\times d_h`$ elements per layer.
 
 ```math
 M_{\mathrm{KV}}=2BLTH_{kv}d_hs.
@@ -122,18 +122,18 @@ Speculative decoding uses a draft model to propose several tokens, then the targ
 a(x)=\min(1,p(x)/q(x)).
 ```
 
-For q(x)=.6, p(x)=.3, acceptance is .5. If rejected, sample from the normalized positive residual [p-q]_+; if all proposals are accepted, the target can provide an additional token. With the proper procedure this preserves the target distribution, unlike blindly accepting draft tokens. Speed depends on acceptance, draft cost and target verification efficiency. Greedy speculative variants use different rules.
+For q(x)=.6, p(x)=.3, acceptance is .5. If rejected, sample from the normalized positive residual $`[p-q]_+`$; if all proposals are accepted, the target can provide an additional token. With the proper procedure this preserves the target distribution, unlike blindly accepting draft tokens. Speed depends on acceptance, draft cost and target verification efficiency. Greedy speculative variants use different rules.
 
 Quantization reduces weight or KV precision; it may improve bandwidth or capacity but introduces quality and kernel constraints. Benchmark each change independently. In this course we learn the mechanisms and CPU reference, not production GPU kernel implementation.
 
 ## Part 6 — Measuring inference in applications
 
-Let t0 be request start, t1 first visible generated token arrival, tN last arrival, and tf service completion. For N>1:
+Let $`t_0`$ be request start, $`t_1`$ first visible generated token arrival, $`t_N`$ last arrival, and $`t_f`$ service completion. For $`N>1`$:
 
 ```math
 \begin{aligned}
 \mathrm{TTFT}&=t_1-t_0,\\
-\mathrm{ITL}_i&=t_i-t_{i-1},\\
+\mathrm{ITL}_i&=t_i-t_{i-1},\quad i=2,\ldots,N,\\
 \mathrm{TPOT}&=(t_N-t_1)/(N-1),\\
 \mathrm{E2E}&=t_f-t_0.
 \end{aligned}
@@ -165,19 +165,6 @@ print(cache_bytes(cache))
 
 This code is a proposed runnable exercise, not a reported measurement. Inspect the shape of each layer's compact K and V. Then break the position offset or mask in a scratch copy, find the first divergent logits and restore the invariant. For performance, use warmups, repeated runs, fixed IDs and model, and explicit device synchronization where needed. A CPU experiment using cache concatenation is not representative of a paged GPU serving engine.
 
-## Summary
-
-Prefill processes known prompt tokens; decode consumes generated tokens to predict the next. Causality permits caching per-layer K/V, reducing repeated prefix work while still attending to history. Cache payload scales with layers, tokens, KV heads and element size. Continuous batching, paging, prefix reuse, FlashAttention and speculative decoding optimize different parts of serving. Measure quality, latency and cost in the actual workload.
-
-## Knowledge checks
-
-1. For a four-token prompt and two selected output tokens, state which tokens have been consumed just after the second selection.
-2. Calculate FP16 KV payload for 24 layers, 4 KV heads, head width 128 and 8192 cached tokens.
-3. Explain why GQA may increase concurrency without reducing TTFT.
-4. Compare FlashAttention and PagedAttention.
-5. Diagnose normal TTFT but worsening decode p95 at long context.
-6. Explain why grammar-valid output may still be incomplete or semantically invalid.
-
 ## Engineering practice
 
 Measure time to first token (TTFT, including queueing when measured at client), inter-token latency (ITL), end-to-end latency and throughput as output tokens over wall-clock time. Report p50/p95 by prompt/output length and load, and count timeouts. For structured decoding, advance a parser state with the entire token piece and allow EOS only in an accepting state. Lab choices ["abc","abd"] at prefix "a" accept "bc" and "bd" but reject EOS and "z". Grammar guarantees cover syntax; validate data and schema semantics separately.
@@ -190,6 +177,19 @@ Trace `cache_bytes and constrained_greedy` in the shared implementation, then ru
 python -m unittest -v test_fundamentals.FundamentalsTests.test_cached_chunks_and_storage
 ```
 
+
+## Summary
+
+Prefill processes known prompt tokens; decode consumes generated tokens to predict the next. Causality permits caching per-layer K/V, reducing repeated prefix work while still attending to history. Cache payload scales with layers, tokens, KV heads and element size. Continuous batching, paging, prefix reuse, FlashAttention and speculative decoding optimize different parts of serving. Measure quality, latency and cost in the actual workload.
+
+## Knowledge checks
+
+1. For a four-token prompt and two selected output tokens, state which tokens have been consumed just after the second selection.
+2. Calculate FP16 KV payload for 24 layers, 4 KV heads, head width 128 and 8192 cached tokens.
+3. Explain why GQA may increase concurrency without reducing TTFT.
+4. Compare FlashAttention and PagedAttention.
+5. Diagnose normal TTFT but worsening decode p95 at long context.
+6. Explain why grammar-valid output may still be incomplete or semantically invalid.
 
 ## Interview questions
 

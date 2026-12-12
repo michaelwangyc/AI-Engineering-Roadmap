@@ -25,7 +25,7 @@ A framework can hide an incorrect attention mask, shifted labels, a misordered h
 
 Use the installation commands in the Run the lab section below. The shared reference is fundamentals.py; the existing experiments and tests are independent verification aids. Create your own scratch module rather than changing the reference until your implementation passes the same invariants. Work on CPU first; GPU access is optional. Set a seed, record Python/PyTorch/NumPy versions, device, dtype, thread count and model configuration.
 
-The model contract is input integer IDs [B,T] and output logits [B,T,V]. Use unpadded sequences, causal attention, fixed model width, pre-RMSNorm, RoPE, GQA and a tied output head. The reference TinyLM implements these choices, but does not implement a production tokenizer, sliding window, paged allocation, batching scheduler or model server.
+The model contract is input integer IDs [B,T] and output logits $`[B,T,V]`$. Use unpadded sequences, causal attention, fixed model width, pre-RMSNorm, RoPE, GQA and a tied output head. The reference TinyLM implements these choices, but does not implement a production tokenizer, sliding window, paged allocation, batching scheduler or model server.
 
 ```mermaid
 flowchart TD
@@ -67,7 +67,7 @@ Implement an embedding lookup E[ids]. If the table has V rows and d columns, the
 
 ```math
 I\in\{0,\ldots,V-1\}^{B\times T},\qquad
-X=E[I]\in\mathbb R^{B\times T\times d}.
+X=E[I]\in\mathbb{R}^{B\times T\times d}.
 ```
 
 Check repeated IDs and one-hot multiplication from Lesson 03. In PyTorch, nn.Embedding manages gradients. Use a deterministic tiny table before testing random weights.
@@ -76,7 +76,7 @@ Check repeated IDs and one-hot multiplication from Lesson 03. In PyTorch, nn.Emb
 
 Implement a NumPy single-head reference first. Calculate QK transpose, scale, apply the lower triangular mask, subtract the row maximum, normalize, and aggregate V. Compare against causal_attention and torch.nn.functional.scaled_dot_product_attention. Do not skip the future-value perturbation test: it catches a reversed mask even when the output dimensions look correct.
 
-Extend to multiple heads and GQA. For width d=32, four query heads and two KV heads, the head width is eight. Query tensor shape is [B,4,T,8]; compact keys and values are [B,2,T,8]. Expand or group them consistently. After attention, transpose back to [B,T,4,8] and merge to [B,T,32]. Apply RoPE to Q/K using positions, not to V.
+Extend to multiple heads and GQA. For width $`d=32`$, four query heads and two KV heads, the head width is eight. Query tensor shape is $`[B,4,T,8]`$; compact keys and values are $`[B,2,T,8]`$. Expand or group them consistently. After attention, transpose back to $`[B,T,4,8]`$ and merge to $`[B,T,32]`$. Apply RoPE to Q/K using positions, not to V.
 
 ### Stage C: Decoder block
 
@@ -92,7 +92,7 @@ Stack two blocks with nn.ModuleList, final RMSNorm and LM head. Tie the output w
 
 ## Part 4 — Train the model, then measure held-out loss
 
-For a fixed window of length T+1, the first T tokens are inputs and the last T are labels, shifted by one. The loss is mean negative log probability of the true label. The following integration example builds windows of equal length without crossing document boundaries. The toy validation documents are held out before tokenizer fitting; they are deliberately similar to training and cannot measure broad generalization.
+For a fixed window of length $`T+1`$, the first T tokens are inputs and the last T are labels, shifted by one. The loss is mean negative log probability of the true label. The following integration example builds windows of equal length without crossing document boundaries. The toy validation documents are held out before tokenizer fitting; they are deliberately similar to training and cannot measure broad generalization.
 
 ```python
 import math
@@ -210,18 +210,6 @@ Deliver your own implementation, a small dataset specification, runnable command
 
 Completion gates: explain every shape without notes; reproduce the two-token attention example; pass causal and cache parity tests; distinguish training loss from held-out evidence; calculate memory; explain a performance regression without guessing. Then do the English project defense in Lesson 14. This chapter project is preparation for the later AgentForge capstone, not a substitute for it.
 
-## Summary
-
-A Mini GPT combines tokenizer, embedding, causal attention, decoder blocks and LM head. Shifted cross-entropy and backpropagation train it; sampling and KV reuse generate output. Correctness, quality and speed require different evidence. A reproducible small experiment is more valuable than an unsupported production-scale claim.
-
-## Knowledge checks
-
-1. Why fit the tokenizer on training data only?
-2. What should happen if future token IDs are perturbed?
-3. Why can a full-vs-cached test pass even if the model has never trained?
-4. Why can training loss approach zero while validation loss stays high?
-5. What additional evidence would be required before claiming production serving speedup?
-
 ## Engineering practice
 
 Run the tests and experiment below before modifying anything. Next vary one factor such as sequence length or KV heads, repeat with new seeds, and report latency distributions with the environment. The lab has no padding, allocator paging, real service queue or distributed execution. It uses concatenation for cache growth, which copies prior state. CPU medians measure the replay loop and do not estimate GPU serving tail latency or deployment throughput.
@@ -259,6 +247,18 @@ Repeated-sequence training loss: 38.7890 -> 0.0001
 ```
 
 One tokenizer example is in the training corpus, so the token counts illustrate corpus dependence. Training loss is on the same repeated sequence and measures optimization plumbing. Cache timings describe this CPU setup and model. The payload formula explains the change across KV-head counts.
+
+## Summary
+
+A Mini GPT combines tokenizer, embedding, causal attention, decoder blocks and LM head. Shifted cross-entropy and backpropagation train it; sampling and KV reuse generate output. Correctness, quality and speed require different evidence. A reproducible small experiment is more valuable than an unsupported production-scale claim.
+
+## Knowledge checks
+
+1. Why fit the tokenizer on training data only?
+2. What should happen if future token IDs are perturbed?
+3. Why can a full-vs-cached test pass even if the model has never trained?
+4. Why can training loss approach zero while validation loss stays high?
+5. What additional evidence would be required before claiming production serving speedup?
 
 ## Interview questions
 

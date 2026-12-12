@@ -39,7 +39,7 @@ Prefill 对已知 Prompt 的位置并行计算，同时保持因果掩码。Deco
 
 第 l 层每个隐藏行产生 Q、K、V 投影。因果 Decoder 不能读取未来 token，因此在位置及注意力语义一致、确定性前向的理想条件下，追加新 token 不会改变旧隐藏行。各层旧 K/V 投影均可复用。
 
-设 K_old、V_old 保存前 n 个位置。仅为新行计算 q_new、k_new、v_new，再追加：
+设 $`K_{\mathrm{old}}`$、$`V_{\mathrm{old}}`$ 保存前 n 个位置。仅为新行计算 $`q_{\mathrm{new}}`$、$`k_{\mathrm{new}}`$、$`v_{\mathrm{new}}`$，再追加：
 
 ```math
 K_{\mathrm{all}}=[K_{\mathrm{old}};k_{\mathrm{new}}],
@@ -70,7 +70,7 @@ o\approx0.090031(10)+0.244728(20)+0.665241(30)=25.752104.
 
 ## Part 3 — 复杂度：缓存节省什么、不节省什么
 
-稠密注意力中，序列长度 n、头宽 d_h，完整前缀重算的每头分数及聚合开销为 O(n²d_h)，还要重做旧投影和 FFN。只有一个新查询、n 个键时，注意力部分为 O(nd_h)，另加新 token 投影及 FFN。缓存消除了重复的历史计算，却不能消除历史读取。
+稠密注意力中，序列长度 n、头宽 $`d_h`$，完整前缀重算的每头分数及聚合开销为 $`\mathcal O(n^2d_h)`$，还要重做旧投影和 FFN。只有一个新查询、n 个键时，注意力部分为 $`\mathcal O(nd_h)`$，另加新 token 投影及 FFN。缓存消除了重复的历史计算，却不能消除历史读取。
 
 Prompt 有 P 个 token、后续消费 N 个 token，示意注意力算术量：
 
@@ -86,7 +86,7 @@ C_{\mathrm{cached}}\propto P^2+\sum_{i=1}^N(P+i).
 
 ## Part 4 — KV Cache 内存
 
-B 条等长序列、L 层、每条 T 个缓存 token、H_kv 个 KV 头、头宽 d_h、每标量 s 字节。每层 K 和 V 分别有 B×H_kv×T×d_h 元素：
+B 条等长序列、L 层、每条 T 个缓存 token、$`H_{kv}`$ 个 KV 头、头宽 $`d_h`$、每标量 s 字节。每层 K 和 V 分别有 $`B\times H_{kv}\times T\times d_h`$ 元素：
 
 ```math
 M_{\mathrm{KV}}=2BLTH_{kv}d_hs.
@@ -122,18 +122,18 @@ FlashAttention 分块计算并在线归一化，避免在高带宽内存物化�
 a(x)=\min(1,p(x)/q(x)).
 ```
 
-若 q(x)=.6、p(x)=.3，接受概率为 .5。拒绝时从归一化正残差 [p-q]_+ 抽样；全部接受时，目标模型可额外产生一个 token。正确过程保持目标分布，不同于盲目接受草稿。速度取决于接受率、草稿成本与目标验证效率。贪心推测变体规则不同。
+若 q(x)=.6、p(x)=.3，接受概率为 .5。拒绝时从归一化正残差 $`[p-q]_+`$ 抽样；全部接受时，目标模型可额外产生一个 token。正确过程保持目标分布，不同于盲目接受草稿。速度取决于接受率、草稿成本与目标验证效率。贪心推测变体规则不同。
 
 量化（Quantization）降低权重或 KV 精度，可改善带宽或容量，却有质量与内核约束。每个改动应独立测量。本课学习机制和 CPU 参考实现，不要求开发生产 GPU Kernel。
 
 ## Part 6 — 应用中的推理度量
 
-设 t0 为请求开始、t1 为第一个可见生成 token 到达、tN 为最后一个到达、tf 为服务完成。N>1 时：
+设 $`t_0`$ 为请求开始、$`t_1`$ 为第一个可见生成 token 到达、$`t_N`$ 为最后一个到达、$`t_f`$ 为服务完成。$`N>1`$ 时：
 
 ```math
 \begin{aligned}
 \mathrm{TTFT}&=t_1-t_0,\\
-\mathrm{ITL}_i&=t_i-t_{i-1},\\
+\mathrm{ITL}_i&=t_i-t_{i-1},\quad i=2,\ldots,N,\\
 \mathrm{TPOT}&=(t_N-t_1)/(N-1),\\
 \mathrm{E2E}&=t_f-t_0.
 \end{aligned}
@@ -165,19 +165,6 @@ print(cache_bytes(cache))
 
 这是可运行练习而非已测量结果。观察各层紧凑 K/V 形状。再在临时副本破坏位置偏移或掩码，找到首次 logits 偏差后恢复一致性。性能测量要预热、重复运行、固定模型和 ID，并在必要时同步设备。使用缓存拼接的 CPU 实验不能代表分页 GPU Serving Engine。
 
-## 课程总结（Summary）
-
-Prefill 处理已知 Prompt，Decode 消费生成 token 预测下一个。因果性允许缓存各层 K/V，减少重复前缀计算，但仍需读取历史。缓存载荷与层数、token、KV 头数及每元素字节数成比例。Continuous Batching、Paging、Prefix Reuse、FlashAttention、Speculative Decoding 优化不同环节。在实际负载中测量质量、延迟和成本。
-
-## 知识检查（Knowledge Checks）
-
-1. 四 token Prompt、选择两个输出 token，刚选出第二个时哪些 token 已消费？
-2. 24 层、4 KV Head、头宽 128、8192 token、FP16，计算 KV 载荷。
-3. 为什么 GQA 可提高并发却不一定降低 TTFT？
-4. 比较 FlashAttention 与 PagedAttention。
-5. TTFT 正常但长上下文 Decode p95 变差，如何排查？
-6. 为什么语法合法输出仍可能不完整或语义不合法？
-
 ## 工程实践
 
 测量首 token 时间（TTFT，从客户端测量时含排队）、逐 token 间延迟（ITL）、端到端延迟，以及单位墙钟时间的输出 token 吞吐量。按提示长度、输出长度和负载报告 p50/p95，并计超时。结构化解码（structured decoding）用整个 token 片段推进解析器状态，仅在接受状态允许 EOS。实验中候选 ["abc","abd"] 在前缀 "a" 后允许 "bc" 和 "bd"，拒绝 EOS 与 "z"。语法约束保证语法范围内的合法性，数据及模式语义仍应验证。
@@ -190,6 +177,19 @@ Prefill 处理已知 Prompt，Decode 消费生成 token 预测下一个。因果
 python -m unittest -v test_fundamentals.FundamentalsTests.test_cached_chunks_and_storage
 ```
 
+
+## 课程总结（Summary）
+
+Prefill 处理已知 Prompt，Decode 消费生成 token 预测下一个。因果性允许缓存各层 K/V，减少重复前缀计算，但仍需读取历史。缓存载荷与层数、token、KV 头数及每元素字节数成比例。Continuous Batching、Paging、Prefix Reuse、FlashAttention、Speculative Decoding 优化不同环节。在实际负载中测量质量、延迟和成本。
+
+## 知识检查（Knowledge Checks）
+
+1. 四 token Prompt、选择两个输出 token，刚选出第二个时哪些 token 已消费？
+2. 24 层、4 KV Head、头宽 128、8192 token、FP16，计算 KV 载荷。
+3. 为什么 GQA 可提高并发却不一定降低 TTFT？
+4. 比较 FlashAttention 与 PagedAttention。
+5. TTFT 正常但长上下文 Decode p95 变差，如何排查？
+6. 为什么语法合法输出仍可能不完整或语义不合法？
 
 ## 面试题
 

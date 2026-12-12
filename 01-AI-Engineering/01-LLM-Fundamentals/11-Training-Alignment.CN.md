@@ -51,7 +51,7 @@ L&=-\frac{\ln0.5+\ln0.25+\ln0.8}{3}\\
 
 SFT 样本可能包含 System、User、Assistant 与结束标记。即使 Prompt 的目标位置不计入损失，它仍作为可见上下文。损失掩码（Loss Mask）与注意力掩码（Attention Mask）解决不同问题。教学目标流 [user_text,assistant_marker,answer,EOS] 可对应掩码 [0,0,1,1]，具体取决于模板设计；这里 EOS 计分。掩码应与移位后的标签对齐，而不是仅对齐输入数组。
 
-若微批次 A 有两个计分 token、损失总和 2，B 有八个、损失总和 4，则合并损失为 (2+4)/(2+8)=0.6，而非 1 与 0.5 的平均 0.75。累积梯度应按照总计分 token 数归一化以匹配目标。无计分 token 时明确跳过或拒绝该批次，不能除以零。
+若微批次 A 有两个计分 token、损失总和 2，B 有八个、损失总和 4，则合并损失为 $`\frac{2+4}{2+8}=0.6`$，而非 1 与 0.5 的平均 0.75。累积梯度应按照总计分 token 数归一化以匹配目标。无计分 token 时明确跳过或拒绝该批次，不能除以零。
 
 ## Part 3 — 优化（Optimization）
 
@@ -103,16 +103,22 @@ L_{\mathrm{RM}}=-\ln P(y^+\succ y^-\mid x).
 典型人类反馈强化学习（Reinforcement Learning from Human Feedback，RLHF）以 SFT 初始化，训练奖励模型，再从策略采样回答，在参考策略约束下提高期望奖励。一个示意目标：
 
 ```math
-J(\theta)=\mathbb E_{x,y\sim\pi_\theta}[r(x,y)]
--\beta\,\mathbb E_x[D_{\mathrm{KL}}(\pi_\theta(\cdot|x)\|\pi_{\mathrm{ref}}(\cdot|x))].
+J(\theta)=\mathbb{E}_{x\sim D,\,y\sim\pi_\theta(\cdot\mid x)}[r(x,y)]
+-\beta\,\mathbb{E}_x[D_{\mathrm{KL}}(\pi_\theta(\cdot|x)\|\pi_{\mathrm{ref}}(\cdot|x))].
 ```
 
 KL 正则约束策略不要过度偏离参考，beta 控制权衡，却不能保证对齐。奖励投机（Reward Hacking）、分布偏移与奖励校准问题仍可能存在。
 
-近端策略优化（Proximal Policy Optimization，PPO）是策略优化方法之一。对采样动作/token，定义新旧采样策略的概率比 rho 和估计优势 A。最大化的裁剪代理目标为：
+近端策略优化（Proximal Policy Optimization，PPO）是策略优化方法之一。对采样动作/token，定义新旧采样策略的概率比 rho 和估计优势 A。设旧策略为 pi_old、当前采样动作 a、状态 s，则概率比为：
 
 ```math
-L_{\mathrm{clip}}=\mathbb E\!\left[\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
+\rho=\frac{\pi_\theta(a\mid s)}{\pi_{\mathrm{old}}(a\mid s)}
+```
+
+最大化的裁剪代理目标为：
+
+```math
+L_{\mathrm{clip}}=\mathbb{E}\!\left[\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
 ```
 
 若 A=1、rho=1.4、epsilon=.2，未裁剪项为 1.4，裁剪项为 1.2，最小值为 1.2。负优势的裁剪行为不同；该目标不是每次参数更新或 KL 散度的硬约束。实际 RLHF 还需优势估计、奖励处理、采样，通常还需要价值模型。本 AI Engineer 课程不要求实现分布式 PPO。
@@ -131,7 +137,7 @@ L_{\mathrm{DPO}}=-\ln\sigma(\beta m)
 =\operatorname{softplus}(-\beta m).
 ```
 
-若策略差为 2、参考差为 1、beta=.5，则 margin 为 1，损失约 .474077。零 margin 的损失为 ln2。导数：
+若策略差为 2、参考差为 1、$`\beta=0.5`$，则 margin 为 1，损失约 .474077。零 margin 的损失为 $`\ln2`$。导数：
 
 ```math
 \frac{\partial L_{\mathrm{DPO}}}{\partial m}
@@ -140,13 +146,13 @@ L_{\mathrm{DPO}}=-\ln\sigma(\beta m)
 
 梯度下降鼓励更大的相对偏好 margin。Completion 对数似然是条件 token 对数概率之和；必须保持掩码一致并考虑长度影响。DPO 不保证偏好回答绝对概率提高或事实错误消失。
 
-组相对策略优化（Group Relative Policy Optimization，GRPO）为每个 Prompt 采样多个回答，通过组内相对奖励估计优势，原始形式不依赖单独训练的价值 Critic。设组奖励 r_i，简化归一化优势：
+组相对策略优化（Group Relative Policy Optimization，GRPO）为每个 Prompt 采样多个回答，通过组内相对奖励估计优势，原始形式不依赖单独训练的价值 Critic。设组奖励 $`r_i`$，简化归一化优势：
 
 ```math
 A_i=\frac{r_i-\bar r}{s_r+\epsilon}.
 ```
 
-奖励 [0,1,2]，采用总体标准差 sqrt(2/3)，忽略 epsilon 时，优势约 [-1.224745,0,1.224745]。奖励完全相同则无相对区分信号。常见 GRPO 变体将该信号与策略比率优化、参考正则结合。可验证奖励适合能核对结果的任务，但可被利用的 Verifier 或错误评分标准也会奖励错误行为。多次采样增加计算。
+奖励 [0,1,2]，采用总体标准差 $`\sqrt{2/3}`$，忽略 epsilon 时，优势约 [-1.224745,0,1.224745]。奖励完全相同则无相对区分信号。常见 GRPO 变体将该信号与策略比率优化、参考正则结合。可验证奖励适合能核对结果的任务，但可被利用的 Verifier 或错误评分标准也会奖励错误行为。多次采样增加计算。
 
 | 方法 | 主要学习信号 | 区别 |
 | --- | --- | --- |
@@ -161,7 +167,7 @@ A_i=\frac{r_i-\bar r}{s_r+\epsilon}.
 
 ```math
 W'=W+\frac{\alpha}{r}BA,\quad
-A\in\mathbb R^{r\times in},\quad B\in\mathbb R^{out\times r}.
+A\in\mathbb{R}^{r\times in},\quad B\in\mathbb{R}^{out\times r}.
 ```
 
 更新秩最多为 r。4096 阶方阵、rank 8：
@@ -204,19 +210,6 @@ assert chosen.grad.item() < 0
 
 偏好分数是合成的对数似然差，不代表真实偏好训练。将实验扩展为独立留出集、正确掩码、基础检查点、多随机种子、任务指标和失败样本记录。未运行不能报告结果。
 
-## 课程总结（Summary）
-
-预训练学习 token 预测，SFT 学习示范，偏好与强化学习改变相对行为。教师强制、因果掩码和损失掩码职责不同。DPO 比较策略与参考的差，GRPO 使用组内相对奖励。LoRA 减少可训练权重，QLoRA 额外减少冻结权重存储。应按真实失败原因选择适配方式，在独立数据上验证。
-
-## 知识检查（Knowledge Checks）
-
-1. 对五个 token 移位标签，构建 Completion-only Loss Mask。
-2. 手算两个不等长微批次的联合 token NLL。
-3. 解释训练困惑度低为何不能证明事实准确。
-4. margin=-1、beta=.5，计算 DPO 损失与梯度方向。
-5. 1024×4096 权重、rank 16，计算 LoRA 参数量。
-6. 什么情况下用 RAG 而非微调？怎样分别评估？
-
 ## 工程实践
 
 分别检查实验的标签移位、梯度和 DPO 差值。生产掩码损失应除以实际计分 token 数，跨小批次累积梯度时也需要保持这一分母。按来源与近重复内容隔离留出数据，检查续写掩码，并同时跟踪偏好准确率和任务回归。合成过拟合曲线只用于检验优化流程。
@@ -229,6 +222,19 @@ assert chosen.grad.item() < 0
 python -m unittest -v test_fundamentals.FundamentalsTests.test_shifted_loss_and_gradients
 ```
 
+
+## 课程总结（Summary）
+
+预训练学习 token 预测，SFT 学习示范，偏好与强化学习改变相对行为。教师强制、因果掩码和损失掩码职责不同。DPO 比较策略与参考的差，GRPO 使用组内相对奖励。LoRA 减少可训练权重，QLoRA 额外减少冻结权重存储。应按真实失败原因选择适配方式，在独立数据上验证。
+
+## 知识检查（Knowledge Checks）
+
+1. 对五个 token 移位标签，构建 Completion-only Loss Mask。
+2. 手算两个不等长微批次的联合 token NLL。
+3. 解释训练困惑度低为何不能证明事实准确。
+4. margin=-1、$`\beta=0.5`$，计算 DPO 损失与梯度方向。
+5. $`1024\times4096`$ 权重、rank 16，计算 LoRA 参数量。
+6. 什么情况下用 RAG 而非微调？怎样分别评估？
 
 ## 面试题
 

@@ -25,7 +25,7 @@
 
 使用下方运行方法安装依赖。fundamentals.py 是共享参考实现，现有测试与实验作为独立验证辅助。先在临时模块实现自己的版本，不要直接修改参考实现，直到自己的版本通过相同不变量（invariants）。先用 CPU，GPU 可选。固定种子，记录 Python/PyTorch/NumPy 版本、设备、数据类型、线程数、模型配置。
 
-模型输入为整数 ID [B,T]，输出 logits [B,T,V]。采用无 Padding 序列、因果 Attention、固定模型宽度、Pre-RMSNorm、RoPE、GQA、共享输出权重。TinyLM 参考实现包含这些机制，但不包含生产 Tokenizer、滑动窗口、分页分配、批处理调度器或模型服务器。
+模型输入为整数 ID [B,T]，输出 logits $`[B,T,V]`$。采用无 Padding 序列、因果 Attention、固定模型宽度、Pre-RMSNorm、RoPE、GQA、共享输出权重。TinyLM 参考实现包含这些机制，但不包含生产 Tokenizer、滑动窗口、分页分配、批处理调度器或模型服务器。
 
 ```mermaid
 flowchart TD
@@ -67,7 +67,7 @@ Tokenizer 有字节兜底。真实大语料只用训练文档拟合，按来源�
 
 ```math
 I\in\{0,\ldots,V-1\}^{B\times T},\qquad
-X=E[I]\in\mathbb R^{B\times T\times d}.
+X=E[I]\in\mathbb{R}^{B\times T\times d}.
 ```
 
 验证重复 ID 和第 03 课的独热矩阵乘法。PyTorch 的 nn.Embedding 管理梯度。先用确定性小表测试，再使用随机权重。
@@ -76,7 +76,7 @@ X=E[I]\in\mathbb R^{B\times T\times d}.
 
 先实现 NumPy 单头参考版本。计算 QK 转置乘积、缩放、下三角掩码、减去逐行最大值、归一化，再聚合 V。对比 causal_attention 和 torch.nn.functional.scaled_dot_product_attention。不要跳过未来 Value 扰动测试：即使形状正确，该测试也能检测掩码方向反转。
 
-扩展多头和 GQA。宽度 d=32、4 个查询头、2 个 KV 头，头宽为 8。Q 为 [B,4,T,8]，紧凑 K/V 为 [B,2,T,8]。正确扩展或分组。Attention 后转回 [B,T,4,8]，合并为 [B,T,32]。RoPE 根据位置旋转 Q/K，不旋转 V。
+扩展多头和 GQA。宽度 $`d=32`$、4 个查询头、2 个 KV 头，头宽为 8。Q 为 $`[B,4,T,8]`$，紧凑 K/V 为 $`[B,2,T,8]`$。正确扩展或分组。Attention 后转回 $`[B,T,4,8]`$，合并为 $`[B,T,32]`$。RoPE 根据位置旋转 Q/K，不旋转 V。
 
 ### Stage C：Decoder Block
 
@@ -92,7 +92,7 @@ X_2=X_1+\operatorname{FFN}(\operatorname{RMSNorm}(X_1)).
 
 ## Part 4 — 训练模型，再测留出损失
 
-长度 T+1 的窗口，前 T 个 token 为输入，后 T 个为移位标签。损失是正确标签的平均负对数概率。以下集成例构造等长窗口，不跨文档边界。验证文档在拟合 Tokenizer 前留出，故意与训练文档相似，无法评估广泛泛化能力。
+长度 $`T+1`$ 的窗口，前 T 个 token 为输入，后 T 个为移位标签。损失是正确标签的平均负对数概率。以下集成例构造等长窗口，不跨文档边界。验证文档在拟合 Tokenizer 前留出，故意与训练文档相似，无法评估广泛泛化能力。
 
 ```python
 import math
@@ -210,18 +210,6 @@ M=2(1)(2)(96)(2)(8)(4)=24{,}576\ \text{bytes}.
 
 完成门槛：不看笔记解释各张量形状，复算双 token Attention，因果与缓存一致性测试通过，区分训练损失与留出证据，计算内存，能够有证据地排查性能回归。随后进行第 14 课英文项目答辩。本章项目为后续 AgentForge 做准备，不替代完整 Agent Capstone。
 
-## 课程总结（Summary）
-
-Mini GPT 由 Tokenizer、Embedding、因果 Attention、Decoder Blocks 和 LM Head 组成。移位交叉熵与反向传播负责训练，采样与 KV 复用负责生成。正确性、质量、速度需要不同证据。可复现的小实验比没有依据的生产规模宣称更有价值。
-
-## 知识检查（Knowledge Checks）
-
-1. 为什么只用训练数据拟合 Tokenizer？
-2. 扰动未来 Token ID 时应发生什么？
-3. 为什么未训练模型也可能通过完整与缓存一致性测试？
-4. 为什么训练 Loss 接近零而验证 Loss 仍可能很高？
-5. 声称生产 Serving 加速之前，还需要什么证据？
-
 ## 工程实践
 
 修改前先运行下方测试和实验。随后一次只改变一个因素，如序列长度或 KV 头数，换种子复跑，并报告延迟分布及环境。实验未实现 padding、分页分配、真实服务排队或分布式执行。缓存通过拼接增长，因此会复制旧状态。CPU 中位数测的是回放循环，不能推算 GPU 服务尾延迟或部署吞吐量。
@@ -259,6 +247,18 @@ Repeated-sequence training loss: 38.7890 -> 0.0001
 ```
 
 分词示例之一来自训练语料，其中 token 数只用于展示语料偏好。训练损失来自同一重复序列，未衡量泛化。缓存优势来自这个 CPU 设置和模型，且按 KV 头缩减的有效载荷可由公式解释。
+
+## 课程总结（Summary）
+
+Mini GPT 由 Tokenizer、Embedding、因果 Attention、Decoder Blocks 和 LM Head 组成。移位交叉熵与反向传播负责训练，采样与 KV 复用负责生成。正确性、质量、速度需要不同证据。可复现的小实验比没有依据的生产规模宣称更有价值。
+
+## 知识检查（Knowledge Checks）
+
+1. 为什么只用训练数据拟合 Tokenizer？
+2. 扰动未来 Token ID 时应发生什么？
+3. 为什么未训练模型也可能通过完整与缓存一致性测试？
+4. 为什么训练 Loss 接近零而验证 Loss 仍可能很高？
+5. 声称生产 Serving 加速之前，还需要什么证据？
 
 ## 面试题
 

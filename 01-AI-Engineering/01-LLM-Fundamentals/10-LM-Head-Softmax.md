@@ -25,7 +25,7 @@ An AI engineer must understand why identical prompts can produce different answe
 Let hidden states H have shape [B,T,d], with B sequences, T positions and d features. The output weight W has one row per vocabulary item, shape [V,d]. Without a bias, the head computes
 
 ```math
-Z=HW^\top,\qquad Z\in\mathbb R^{B\times T\times V}.
+Z=HW^\top,\qquad Z\in\mathbb{R}^{B\times T\times V}.
 ```
 
 Each row of Z contains V scores (logits). They are real numbers, not necessarily positive and not normalized. For next-token inference, use the final valid position's hidden state; training commonly scores many positions in parallel. A tied head shares W with the input embedding table. In a padded batch the final valid position need not equal the last array index.
@@ -58,14 +58,14 @@ Exponentiation makes weights positive; division normalizes them to sum to one. A
 \frac{e^{z_i+c}}{\sum_j e^{z_j+c}}=\frac{e^{z_i}}{\sum_j e^{z_j}}.
 ```
 
-In finite precision, exp(1000) overflows in ordinary float64. Subtract m=max(z) before exponentiating:
+In finite precision, $`e^{1000}`$ overflows in ordinary float64. Subtract $`m=\max(z)`$ before exponentiating:
 
 ```math
 p_i=\frac{e^{z_i-m}}{\sum_j e^{z_j-m}},\qquad
 \operatorname{LSE}(z)=m+\ln\sum_j e^{z_j-m}.
 ```
 
-LSE is log-sum-exp. The log probability is log p_i=z_i-LSE(z), so it can be computed without first creating possibly underflowed probabilities.
+LSE is log-sum-exp. The log probability is $`\ln p_i=z_i-\operatorname{LSE}(z)`$, so it can be computed without first creating possibly underflowed probabilities.
 
 For [1000,1000,999], shift to [0,0,-1]:
 
@@ -96,22 +96,22 @@ For target third token in the previous example, L=1+ln(2+exp(-1))≈1.861995. Di
 Thus
 
 ```math
-\frac{\partial L}{\partial z_i}=p_i-\mathbf1[i=y].
+\frac{\partial L}{\partial z_i}=p_i-\mathbf{1}[i=y].
 ```
 
 The derivative vector is approximately [0.422319,0.422319,-0.844638]. Gradient descent increases the target score and decreases competing scores locally. This is a gradient with respect to logits; actual weights receive gradients through the rest of the model. Passing softmax probabilities into PyTorch CrossEntropyLoss instead of raw logits is a bug: the loss interprets its input as logits and normalizes again.
 
 ## Part 4 — Generation policies and temperature
 
-A language model defines a distribution; the decoder chooses a token. Greedy decoding selects argmax(z), so it is deterministic for fixed logits and a fixed tie rule. Categorical sampling draws from the probabilities. Even with an identical prompt, independent random draws may yield different continuations.
+A language model defines a distribution; the decoder chooses a token. Greedy decoding selects $`\operatorname{arg\,max}_i z_i`$, so it is deterministic for fixed logits and a fixed tie rule. Categorical sampling draws from the probabilities. Even with an identical prompt, independent random draws may yield different continuations.
 
-Temperature tau>0 divides logits before normalization:
+Temperature $`\tau>0`$ divides logits before normalization:
 
 ```math
 p_i(\tau)=\frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}.
 ```
 
-For logits [2,1,0], tau=1 gives approximately [.6652,.2447,.0900]. At tau=.5 the distribution is [.8668,.1173,.0159]; at tau=2 it is [.5065,.3072,.1863]. Positive temperature preserves ordering but changes concentration. As temperature approaches zero, mass concentrates on maximal logits; literal division by zero is invalid. APIs may implement temperature zero as greedy or another deterministic policy. Temperature is not a truthfulness control.
+For logits [2,1,0], $`\tau=1`$ gives approximately [.6652,.2447,.0900]. At $`\tau=0.5`$ the distribution is [.8668,.1173,.0159]; at $`\tau=2`$ it is [.5065,.3072,.1863]. Positive temperature preserves ordering but changes concentration. As temperature approaches zero, mass concentrates on maximal logits; literal division by zero is invalid. APIs may implement temperature zero as greedy or another deterministic policy. Temperature is not a truthfulness control.
 
 Top-k sampling keeps the k largest scores, sets others to negative infinity, and renormalizes. For k=2 and probabilities [.50,.30,.15,.05], the new probabilities are [.625,.375,0,0]. Ties require a defined selection policy.
 
@@ -133,7 +133,7 @@ Suppose an API must return JSON. Prompting for JSON does not guarantee syntax. A
 
 ```math
 p_i^{\mathrm{allowed}}=
-\frac{\mathbf1[i\in S]e^{z_i}}{\sum_{j\in S}e^{z_j}}.
+\frac{\mathbf{1}[i\in S]e^{z_i}}{\sum_{j\in S}e^{z_j}}.
 ```
 
 Here S is the allowed token set, assumed nonempty. The chapter's constrained_greedy example uses a finite set of strings to illustrate the principle, not a production JSON grammar. With allowed strings abc and abd, after prefix a, the whole pieces bc and bd are legal and z is not; EOS is premature. Byte-level tokenization can split characters or contain several syntax characters per token, so character-at-a-time checks are insufficient in general.
@@ -163,18 +163,6 @@ print(np.bincount(samples, minlength=len(z)) / len(samples))
 
 Extend it with top-k, temperature, deterministic ties and an invalid-candidate check. Use fixed seeds for reproducibility; exact cross-hardware or cross-version determinism is not always guaranteed. Compare empirical frequencies against analytical probabilities with appropriate sampling tolerance.
 
-## Summary
-
-The LM head maps hidden states to vocabulary logits. Stable softmax yields probabilities, log-sum-exp supports cross-entropy, and its derivative is probability minus target. Generation policy determines how the next token is chosen. Temperature, top-k and top-p alter sampling; beam search retains partial hypotheses; grammar constraints restrict syntax but cannot establish truth or authorization.
-
-## Knowledge checks
-
-1. Derive the LM head weight shape for width 1024 and vocabulary 50,000.
-2. Prove softmax invariance under constant shifts.
-3. Compute loss and logit gradients for logits [0,0,0] and target 1.
-4. Apply top-k=2 and top-p=.8 to [.6,.2,.15,.05]; explain the boundary convention.
-5. Design a test distinguishing invalid JSON, truncated JSON and valid JSON with unauthorized actions.
-
 ## Engineering practice
 
 For decode, only the last hidden row needs vocabulary projection to choose the next token. During teacher-forced training many rows are scored. Inspect cross_entropy and compare it with negative gathered log-softmax. For schema-constrained decode, mask invalid vocabulary entries before drawing a token; tokenization can put several syntax characters in one piece.
@@ -186,6 +174,18 @@ Trace `softmax` in the shared implementation, then run the focused test. See the
 ```bash
 python -m unittest -v test_fundamentals.FundamentalsTests.test_stability_and_preference_margin
 ```
+
+## Summary
+
+The LM head maps hidden states to vocabulary logits. Stable softmax yields probabilities, log-sum-exp supports cross-entropy, and its derivative is probability minus target. Generation policy determines how the next token is chosen. Temperature, top-k and top-p alter sampling; beam search retains partial hypotheses; grammar constraints restrict syntax but cannot establish truth or authorization.
+
+## Knowledge checks
+
+1. Derive the LM head weight shape for width 1024 and vocabulary 50,000.
+2. Prove softmax invariance under constant shifts.
+3. Compute loss and logit gradients for logits [0,0,0] and target 1.
+4. Apply top-k=2 and top-p=.8 to [.6,.2,.15,.05]; explain the boundary convention.
+5. Design a test distinguishing invalid JSON, truncated JSON and valid JSON with unauthorized actions.
 
 ## Interview questions
 

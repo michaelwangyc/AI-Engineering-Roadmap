@@ -40,19 +40,14 @@ Use the [shared lab and measured results](13-Implementation-Experiments.md), the
 
 ## Textbook revision status
 
-Lessons 01 and 02 have been revised in both languages against the [V2.1 curriculum standard](../../CURRICULUM_STANDARD.md). The audit reviewed the English and Chinese versions of Lessons 03–14. Shared gaps include an overview, motivation, assessable objectives, a connected outline, a summary, and independent knowledge checks. The table records existing material and the gaps specific to each lesson. Lessons 13 and 14 retain their lab and mock-interview formats.
+Lessons 01–14 have received bilingual textbook-style revisions. Core display equations in Lessons 02–13 use GitHub math fences; languages share equations, code and reference experiments. Lesson 13 is the guided Mini GPT lab; Lesson 14 contains 45 English main questions, 45 follow-ups, four integrated cases and separate bilingual reference answers.
 
-| Lesson | Existing material and remaining work |
+| Range | Content |
 | --- | --- |
-| [03](03-Embedding.md) | Has a lookup and repeated-ID gradient example. Derive scatter-add from the one-hot expression and carry a batched input through lookup, tying, and verification. |
-| [04](04-Neural-Networks.md) | Has a scalar ReLU example. Work through batched shapes, all parameter gradients and the finite-difference check in a single runnable case. |
-| [05](05-Self-Attention.md) | Has a causal attention diagram and worked output. Derive the variance step and trace the projections, mask matrix, row softmax, weighted sum, and parity test on the same input. |
-| [06](06-Multi-Head-Attention.md) | Has shapes and parameter counts. Trace real numbers through split, grouping, concatenation, and output projection. Derive parameter and cache savings from the matrices. |
-| [07](07-Transformer-Block.md) | Has RMSNorm and residual Jacobian examples. Compute both residual branches for one tiny block, including SwiGLU, then verify intermediate values and explain pre- versus post-norm behavior. |
-| [08](08-Positional-Encoding-RoPE.md) | Has a relative-rotation identity. Derive it using 2D rotations and trace a cached decode example with a wrong offset and its corrected score. |
-| [09](09-Modern-LLM-Architecture.md) | Has a serving-budget case. Add a token-level MoE router and weighted aggregation example, then connect compute and memory to the serving decision. |
-| [10](10-LM-Head-Softmax.md) | Has stable softmax and top-p examples. Show the loss gradient step by step and compare temperature, top-k and top-p on one logits row with expected output. |
-| [11](11-Training-Alignment.md) | Has a DPO margin derivative and LoRA parameter count. Trace one prompt and preference pair through masking, sequence scores and loss. Teach when the SFT, RLHF, DPO, GRPO and LoRA workflows apply. |
-| [12](12-Inference-KV-Cache.md) | Has cache payload and streaming timing examples. Trace prefill and two decode steps with offset and cache shapes, then connect the trace to parity tests and latency measurement. |
-| [13](13-Implementation-Experiments.md) | Already includes a runnable lab and historical measurements. Add a guided experiment with hypothesis, controlled independent variable, parity criterion, and an interpretation exercise with an answer. |
-| [14](14-Technical-Interview.md) | Already has a timed mock and scoring criteria. Add a full worked diagnostic and a fresh equivalent mock with explicit success criteria and remediation by skill. |
+| 01–04 | Language modeling, tokenization, embeddings and neural networks |
+| 05–08 | Attention, MHA/GQA, decoder block and RoPE derivations and examples |
+| 09–12 | Modern architectures, output probabilities and sampling, training/alignment, inference/cache |
+| 13 | [Mini GPT guided lab](13-Implementation-Experiments.md): implementation, training, generation and correctness/quality/performance experiments |
+| 14 | [Closed-book English interview and defense](14-Technical-Interview.md) with [separate answers](Interview-Answers.md) |
+
+Textbook revision is not evidence of learner mastery or proof that all new experiments have run. Lesson 13 distinguishes historical measurements from newly proposed exercises. Rendered-page inspection and ongoing corrections remain appropriate. Individual diagnostic records stay private.
