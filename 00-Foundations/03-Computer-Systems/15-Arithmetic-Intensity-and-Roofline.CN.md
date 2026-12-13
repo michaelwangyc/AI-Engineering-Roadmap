@@ -56,4 +56,4 @@ Why might tiling improve performance?
 
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-15)
 
-[一手资料](https://doi.org/10.1145/1498765.1498785)
+[一手资料](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/Archive/EECS-2008-134.pdf)

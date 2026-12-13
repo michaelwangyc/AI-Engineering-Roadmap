@@ -56,4 +56,4 @@ Does an overlapping quorum alone prove linearizability?
 
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-11)
 
-[一手资料](https://doi.org/10.1145/319990.319997)
+[一手资料](https://www.cs.sfu.ca/~vaughan/teaching/401/papers/gifford79.pdf)

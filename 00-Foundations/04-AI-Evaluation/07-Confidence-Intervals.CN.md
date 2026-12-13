@@ -56,4 +56,4 @@ How do repeated prompts from the same user affect coverage?
 
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-07)
 
-[一手资料](https://doi.org/10.1080/01621459.1927.10502953)
+[一手资料](https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm)

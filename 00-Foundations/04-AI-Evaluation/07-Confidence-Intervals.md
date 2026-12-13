@@ -54,4 +54,4 @@ How do repeated prompts from the same user affect coverage?
 
 [Answer and engineering trade-off](Interview-Answers.md#lesson-07)
 
-[Primary reading](https://doi.org/10.1080/01621459.1927.10502953)
+[Primary reading](https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm)

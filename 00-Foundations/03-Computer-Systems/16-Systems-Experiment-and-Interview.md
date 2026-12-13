@@ -54,4 +54,4 @@ How would you disprove the model with a trace?
 
 [Answer and engineering trade-off](Interview-Answers.md#lesson-16)
 
-[Primary reading](https://doi.org/10.1145/1498765.1498785)
+[Primary reading](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/Archive/EECS-2008-134.pdf)

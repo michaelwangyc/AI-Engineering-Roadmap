@@ -54,4 +54,4 @@ Why can profiler time sums exceed elapsed time?
 
 [Answer and engineering trade-off](Interview-Answers.md#lesson-13)
 
-[Primary reading](https://doi.org/10.1145/1465482.1465560)
+[Primary reading](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf)

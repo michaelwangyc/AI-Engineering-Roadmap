@@ -56,4 +56,4 @@ Why can profiler time sums exceed elapsed time?
 
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-13)
 
-[一手资料](https://doi.org/10.1145/1465482.1465560)
+[一手资料](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf)

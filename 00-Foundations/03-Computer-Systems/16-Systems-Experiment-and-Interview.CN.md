@@ -56,4 +56,4 @@ How would you disprove the model with a trace?
 
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-16)
 
-[一手资料](https://doi.org/10.1145/1498765.1498785)
+[一手资料](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/Archive/EECS-2008-134.pdf)
