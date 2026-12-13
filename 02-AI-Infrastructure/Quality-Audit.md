@@ -34,3 +34,11 @@ Mixed-replay throughput divides all output tokens by total measured workload tim
 - **CUDA 与 Triton 待硬件验证。** 本机无可用 CUDA 设备或 nvcc。CUDA C++ 朴素与分块 GEMM、Triton softmax/RMSNorm 已提供源码、形状、数值基线和运行方法。尚无 CUDA 构建、设备一致性、Nsight 指标、Tensor Core 利用率或 GPU 加速比实测。[GPU 复测步骤](../06-Projects/GPU-Kernel-Lab/README.CN.md)
 - **集群待验证。** 双 rank Gloo 使用同一主机。NCCL、NVLink、RDMA、跨节点负载均衡、故障恢复及弹性重分片需要真实设备与拓扑。环形通信量、流水线气泡与容量推导属于模型值。
 - **Serving 边界。** MiniVLLM 是同步 CPU 教学引擎，采用等长分组、请求私有页及 dense gather。生产分页 GPU 内核、跨请求前缀共享、长时间在线负载与服务级可靠性属于后续硬件及系统验证。
+
+## GitHub publication and independent rerun · 发布核验
+
+Curriculum and projects were read from a clean GitHub clone at [7138644](https://github.com/michaelwangyc/AI-Engineering-Roadmap/commit/7138644d8f9551b335fccd682db13a2db721b58b). That clone passed all 18 Infra tests and all 104 Foundation regressions (14 + 29 + 33 + 28). Both MiniVLLM README examples executed. The separate two-rank collective, DDP, restore, activation and KV handoff run passed, as did the independent Inductor CPU experiment.
+
+Chrome opened the 20 English and Chinese lesson pages at that revision. All 40 expected display equations generated MathML without a math-error element. A separate check verified reciprocal language links and identical mathematical and shell examples across languages, resolved 303 local references in the track and project documents, and obtained HTTP 200 for all 23 distinct external reading URLs in that check.
+
+**验收结论。** I01–I10 双语教材、两项综合项目的源码与 CPU 阶段、单机双进程验证、面试参考答案及真实测量记录已发布并复核。以上结论限于列出的环境与实验，GPU 和多节点硬件阶段仍待实机验证。
