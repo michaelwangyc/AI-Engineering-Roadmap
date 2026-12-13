@@ -1,6 +1,6 @@
 # AI 线性代数（Linear Algebra）
 
-[English](01-Linear-Algebra.md) · [章节目录](README.md) · [上一基础章](../01-LLM-Fundamentals/README.CN.md)
+[English](01-Linear-Algebra.md) · [章节目录](README.CN.md) · [上一基础章](../01-LLM-Fundamentals/README.CN.md) · [02 →](02-Probability-and-Statistics.CN.md)
 
 ## 概览与动机
 

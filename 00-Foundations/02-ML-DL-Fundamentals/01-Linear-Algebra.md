@@ -1,6 +1,6 @@
 # Linear algebra for AI
 
-[简体中文](01-Linear-Algebra.CN.md) · [Chapter index](README.md) · [Previous foundation](../01-LLM-Fundamentals/README.md)
+[简体中文](01-Linear-Algebra.CN.md) · [Chapter index](README.md) · [Previous foundation](../01-LLM-Fundamentals/README.md) · [02 →](02-Probability-and-Statistics.md)
 
 ## Overview and motivation
 

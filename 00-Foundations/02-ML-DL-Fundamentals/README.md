@@ -1,18 +1,20 @@
-# ML & Deep Learning Fundamentals
+# ML DL Fundamentals
 
-Planned syllabus · 待建设课程
+[English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.md)
 
-1. [Linear Algebra for AI](01-Linear-Algebra.md) · [中文](01-Linear-Algebra.CN.md)
-2. Probability & Statistics
-3. Numerical Computing
-4. Machine Learning Fundamentals
-5. Supervised & Unsupervised Learning
-6. Generalization、Bias & Variance
-7. Loss Functions
-8. Optimization & Gradient Descent
-9. Neural Networks & Backpropagation
-10. Deep Learning Architectures
-11. Automatic Differentiation
-12. Training Stability
-13. ML Evaluation
-14. Implementation、Experiments & Interview
+1. [Linear Algebra for AI](01-Linear-Algebra.md)
+2. [Probability and Statistics](02-Probability-and-Statistics.md)
+3. [Numerical Computing](03-Numerical-Computing.md)
+4. [Machine Learning Fundamentals](04-Machine-Learning-Fundamentals.md)
+5. [Supervised and Unsupervised Learning](05-Supervised-and-Unsupervised-Learning.md)
+6. [Generalization Bias and Variance](06-Generalization-Bias-and-Variance.md)
+7. [Loss Functions](07-Loss-Functions.md)
+8. [Optimization and Gradient Descent](08-Optimization-and-Gradient-Descent.md)
+9. [Neural Networks and Backpropagation](09-Neural-Networks-and-Backpropagation.md)
+10. [Deep Learning Architectures](10-Deep-Learning-Architectures.md)
+11. [Automatic Differentiation](11-Automatic-Differentiation.md)
+12. [Training Stability](12-Training-Stability.md)
+13. [ML Evaluation](13-ML-Evaluation.md)
+14. [Implementation Experiments and Interview](14-Implementation-Experiments-and-Interview.md)
+
+[CPU experiments](Results.md) · [Interview answers](Interview-Answers.md)

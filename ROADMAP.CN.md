@@ -2,12 +2,12 @@
 
 [English](ROADMAP.md) · [简体中文](ROADMAP.CN.md)
 
-先完成 F01–F04 并验收，再进入 AI Infrastructure。F01 已迁移，F02–F04 当前为课程规划。
+共同基础按 F01 至 F04 顺序学习。教材、实验与验收范围见[总质量报告](00-Foundations/Quality-Audit.md)。
 
 - [01-LLM-Fundamentals](00-Foundations/01-LLM-Fundamentals/README.CN.md)
-- [02-ML-DL-Fundamentals](00-Foundations/02-ML-DL-Fundamentals/README.md)
-- [03-Computer-Systems](00-Foundations/03-Computer-Systems/README.md)
-- [04-AI-Evaluation](00-Foundations/04-AI-Evaluation/README.md)
+- [02-ML-DL-Fundamentals](00-Foundations/02-ML-DL-Fundamentals/README.CN.md)
+- [03-Computer-Systems](00-Foundations/03-Computer-Systems/README.CN.md)
+- [04-AI-Evaluation](00-Foundations/04-AI-Evaluation/README.CN.md)
 - [01-AI-Application-Engineering](01-AI-Application-Engineering/README.md)
 - [02-AI-Infrastructure](02-AI-Infrastructure/README.md)
 - [03-AI-Platform-Engineering](03-AI-Platform-Engineering/README.md)

@@ -2,7 +2,7 @@
 
 [English](ROADMAP.md) · [简体中文](ROADMAP.CN.md)
 
-Complete and audit F01–F04 before beginning AI Infrastructure. F01 has moved. F02–F04 currently contain planned syllabi.
+Study F01 through F04 in order. The [quality report](00-Foundations/Quality-Audit.md) records the scope of verification, experiments and limitations.
 
 - [01-LLM-Fundamentals](00-Foundations/01-LLM-Fundamentals/README.md)
 - [02-ML-DL-Fundamentals](00-Foundations/02-ML-DL-Fundamentals/README.md)
