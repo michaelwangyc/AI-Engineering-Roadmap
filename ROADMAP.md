@@ -13,4 +13,6 @@ Study F01 through F04 in order. The [quality report](00-Foundations/Quality-Audi
 - [03-AI-Platform-Engineering](03-AI-Platform-Engineering/README.md)
 - [04-Machine-Learning-Engineering](04-Machine-Learning-Engineering/README.md)
 
+After Foundations, study I01–I10 in sequence. See the [Infra quality report](02-AI-Infrastructure/Quality-Audit.md) for implementations, measured results and hardware verification boundaries.
+
 [V2 roadmap](ROADMAP-V2.md)

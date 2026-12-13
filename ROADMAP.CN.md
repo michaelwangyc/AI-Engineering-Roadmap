@@ -9,8 +9,10 @@
 - [03-Computer-Systems](00-Foundations/03-Computer-Systems/README.CN.md)
 - [04-AI-Evaluation](00-Foundations/04-AI-Evaluation/README.CN.md)
 - [01-AI-Application-Engineering](01-AI-Application-Engineering/README.md)
-- [02-AI-Infrastructure](02-AI-Infrastructure/README.md)
+- [02-AI-Infrastructure](02-AI-Infrastructure/README.CN.md)
 - [03-AI-Platform-Engineering](03-AI-Platform-Engineering/README.md)
 - [04-Machine-Learning-Engineering](04-Machine-Learning-Engineering/README.md)
+
+Foundation 后按 I01–I10 学习 Infra。实现与硬件验证边界见[Infra 总质量报告](02-AI-Infrastructure/Quality-Audit.md)。
 
 [V2 roadmap](ROADMAP-V2.md)
