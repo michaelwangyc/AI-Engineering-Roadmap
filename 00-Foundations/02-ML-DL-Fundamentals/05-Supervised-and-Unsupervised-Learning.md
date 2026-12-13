@@ -20,6 +20,10 @@ With data 0,2,8,10 and centers 0,10, each pair goes to its nearer center. Moving
 J=\sum_i (x_i-\mu_{z_i})^2
 ```
 
+```math
+J_{old}=0^2+2^2+2^2+0^2=8,\qquad J_{new}=4(1^2)=4
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@
 \mathbb E[(\hat f-f)^2]=(\mathbb E[\hat f]-f)^2+\mathrm{Var}(\hat f)
 ```
 
+```math
+\bar f=3,\quad (3-4)^2=1,\quad [(2-3)^2+(4-3)^2]/2=1
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

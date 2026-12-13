@@ -20,6 +20,10 @@ A1、A2、B1、B2 属于两个用户。按行划分 A1、B1 与 A2、B2 会共�
 G_{train}\cap G_{test}=\varnothing
 ```
 
+```math
+\{A,B\}\cap\{A,B\}=\{A,B\},\qquad\{A\}\cap\{B\}=\varnothing
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

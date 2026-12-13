@@ -20,6 +20,10 @@ A stage performs 2 billion FLOPs, moves 100 MB and has 3 ms serial overhead. At 
 T\ge\max(F/P,B/W)+T_{serial}
 ```
 
+```math
+T\ge\max(2\times10^9/10^{11},10^8/10^{10})+0.003=0.023\;\mathrm{s}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)
@@ -55,3 +59,11 @@ How would you disprove the model with a trace?
 [Answer and engineering trade-off](Interview-Answers.md#lesson-16)
 
 [Primary reading](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/Archive/EECS-2008-134.pdf)
+
+## End-to-end lab
+
+[profile_cpu.py](profile_cpu.py) · [Results / 实测结果](Results.md)
+
+```bash
+python3 profile_cpu.py
+```

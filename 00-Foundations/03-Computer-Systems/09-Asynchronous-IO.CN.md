@@ -20,6 +20,10 @@
 T=\lceil n/k\rceil t
 ```
 
+```math
+T_3=\lceil10/3\rceil(4)=16\;\mathrm{ms},\qquad T_1=10(4)=40\;\mathrm{ms}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

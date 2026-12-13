@@ -20,6 +20,10 @@ Rows A1,A2,B1,B2 belong to two users. A row split A1,B1 versus A2,B2 shares both
 G_{train}\cap G_{test}=\varnothing
 ```
 
+```math
+\{A,B\}\cap\{A,B\}=\{A,B\},\qquad\{A\}\cap\{B\}=\varnothing
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

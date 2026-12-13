@@ -20,6 +20,10 @@ Two equally likely models predict 2 and 4 when the true conditional mean is 4. M
 \mathbb E[(\hat f-f)^2]=(\mathbb E[\hat f]-f)^2+\mathrm{Var}(\hat f)
 ```
 
+```math
+\bar f=3,\quad (3-4)^2=1,\quad [(2-3)^2+(4-3)^2]/2=1
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

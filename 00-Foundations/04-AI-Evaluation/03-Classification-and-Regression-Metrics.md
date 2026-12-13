@@ -20,6 +20,10 @@ With 8 true positives, 2 false positives and 6 misses, precision is .8, recall i
 F_1=2TP/(2TP+FP+FN)
 ```
 
+```math
+P=8/10,\qquad R=8/14,\qquad F_1=16/(16+2+6)=2/3
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

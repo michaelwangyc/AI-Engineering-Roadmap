@@ -20,6 +20,10 @@ One document has one target at probability .5; another has three at .25. Total n
 \mathrm{PPL}=\exp\left(\frac{\sum_d NLL_d}{\sum_d T_d}\right)
 ```
 
+```math
+-\log(0.5\times0.25^3)=7\log2,\qquad \exp(7\log2/4)=2^{7/4}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

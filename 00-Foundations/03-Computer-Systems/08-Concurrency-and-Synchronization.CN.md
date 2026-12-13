@@ -20,6 +20,10 @@
 x_{final}=x_0+\sum_i\Delta_i
 ```
 
+```math
+r_A=r_B=0,\quad w_A=r_A+1=1,\quad w_B=r_B+1=1
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@
 \mathrm{MSE}_{test}=n^{-1}\sum_i(y_i-\bar y_{train})^2
 ```
 
+```math
+\bar y_{train}=2,\qquad [(3-2)^2+(5-2)^2]/2=5
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)
@@ -59,3 +63,11 @@ How would you defend a claimed improvement?
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-14)
 
 [一手资料](https://scikit-learn.org/stable/common_pitfalls.html)
+
+## 综合实践
+
+[train_experiment.py](train_experiment.py) · [Results / 实测结果](Results.md)
+
+```bash
+python3 train_experiment.py
+```

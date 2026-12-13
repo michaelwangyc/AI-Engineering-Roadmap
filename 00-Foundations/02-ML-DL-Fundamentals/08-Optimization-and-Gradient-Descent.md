@@ -20,6 +20,10 @@ With a=4, learning rate .25 reaches zero in one step. At .6 the multiplier is âˆ
 L(w)=aw^2/2,\quad w_{t+1}=(1-\eta a)w_t
 ```
 
+```math
+w_2=(1-0.6\times4)^2w_0=(-1.4)^2=1.96
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

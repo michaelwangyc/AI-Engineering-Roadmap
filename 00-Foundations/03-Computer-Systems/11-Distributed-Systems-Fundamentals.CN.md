@@ -20,6 +20,10 @@
 \lvert R\cap W\rvert\ge\max(0,r+w-n)
 ```
 
+```math
+|R\cap W|=|R|+|W|-|R\cup W|\ge3+3-5=1
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

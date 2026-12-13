@@ -20,6 +20,10 @@
 T\ge\max(F/P,B/W)+T_{serial}
 ```
 
+```math
+T\ge\max(2\times10^9/10^{11},10^8/10^{10})+0.003=0.023\;\mathrm{s}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)
@@ -57,3 +61,11 @@ How would you disprove the model with a trace?
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-16)
 
 [一手资料](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/Archive/EECS-2008-134.pdf)
+
+## 综合实践
+
+[profile_cpu.py](profile_cpu.py) · [Results / 实测结果](Results.md)
+
+```bash
+python3 profile_cpu.py
+```

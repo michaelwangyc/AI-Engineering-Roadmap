@@ -20,6 +20,10 @@
 L_1(c)=\sum_i |y_i-c|,\qquad \partial L_1(c)=\sum_i\partial |c-y_i|
 ```
 
+```math
+L_1(3)=3+3+6=12,\qquad L_1(0)=0+0+9=9
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

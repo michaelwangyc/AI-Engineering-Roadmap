@@ -20,6 +20,10 @@
 \mathrm{line}(a)=\lfloor a/L\rfloor
 ```
 
+```math
+B_{cold}=8\times64=512,\qquad B_{useful}=8\times8=64
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

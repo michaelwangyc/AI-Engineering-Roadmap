@@ -20,6 +20,10 @@ In 20 seconds 100 attempts finish and 80 are valid and timely. Raw throughput is
 G=N_{valid,ontime}/T,\qquad C_s=C_{total}/N_{success}
 ```
 
+```math
+Q=100/20=5,\quad G=80/20=4,\quad C_s=12/80=0.15
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

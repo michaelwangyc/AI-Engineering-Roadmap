@@ -20,6 +20,10 @@
 R_{\mathrm{macro}}=G^{-1}\sum_g n_g^{-1}\sum_i \ell_{gi}
 ```
 
+```math
+A_{request}=9/(9+1)=0.9,\qquad A_{user}=(9/9+0/1)/2=0.5
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@ A cold 128-byte record within a 4096-byte block incurs 32× amplification. Readi
 A=B_{physical}/B_{useful}
 ```
 
+```math
+A_{one}=4096/128=32,\qquad A_{packed}=4096/(16\times128)=2
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

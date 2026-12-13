@@ -20,6 +20,10 @@ Two runs with the same mean .5 can have per-task outcomes [1,0] and [0,1]. Their
 \bar x=\sum_i x_i/n
 ```
 
+```math
+\bar x_A=\bar x_B=1/2,\qquad \sum_i\mathbf1[A_i\ne B_i]=2
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

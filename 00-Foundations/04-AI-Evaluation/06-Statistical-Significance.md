@@ -20,6 +20,10 @@ Four independent discordant pairs all favor B. Of 16 sign patterns, two are equa
 p=\#\{s:|T_s|\ge |T_{obs}|\}/2^n
 ```
 
+```math
+p_{two}=2\binom{4}{4}/2^4=2/16=0.125
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

@@ -36,3 +36,17 @@ Ran 29 tests in 0.027s
 
 OK
 ```
+
+## End-to-end experiment · 综合实验
+
+Train on 192 synthetic observations and evaluate on 64 held-out observations. The seeded data have a linear conditional mean and Gaussian noise. Compare two learning rates with fixed initialization and 400 updates. The stable fit is checked against the closed-form optimum. The high-rate run illustrates an unstable step.
+
+用 192 个合成观测训练，在留出的 64 个观测上评估。固定种子，数据服从线性条件均值加高斯噪声。固定初始化与 400 次更新，比较两个学习率。稳定拟合与闭式最优解核对，过大学习率展示失稳。
+
+[train_experiment.py](train_experiment.py)
+
+```text
+rate=0.1, validation MSE=0.0075412896, norm=2.227199
+rate=3.0, validation MSE=2.2589512e+241, norm=4.737738e+120
+Stable fit matches training-only least-squares reference.
+```

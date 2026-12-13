@@ -20,6 +20,10 @@ Among 100 tasks, five failures become successes and four successes break. Net ga
 \Delta=(N_{fixed}-N_{broken})/N
 ```
 
+```math
+\Delta=(5-4)/100=0.01
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

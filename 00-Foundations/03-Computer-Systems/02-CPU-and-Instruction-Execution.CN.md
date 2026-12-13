@@ -20,6 +20,10 @@
 C=k+(n-1)
 ```
 
+```math
+C_{serial}=8(4)=32,\qquad C_{pipe}=4+7=11
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

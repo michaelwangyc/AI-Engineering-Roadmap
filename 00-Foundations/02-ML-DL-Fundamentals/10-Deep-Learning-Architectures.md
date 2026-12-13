@@ -20,6 +20,10 @@ For signal [1,3,6,10] and filter [−1,1], valid cross-correlation returns diffe
 y_i=\sum_{j=0}^{k-1}w_j x_{i+j}
 ```
 
+```math
+[3-1,6-3,10-6]=[2,3,4],\qquad[3-2,4-3]=[1,1]
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

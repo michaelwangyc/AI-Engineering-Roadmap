@@ -20,6 +20,10 @@
 T\approx RTT+(b_{req}+b_{resp})/R+t_{service}
 ```
 
+```math
+T=0.002+(1000+3000)/10^6+0.001=0.007\;\mathrm{s}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

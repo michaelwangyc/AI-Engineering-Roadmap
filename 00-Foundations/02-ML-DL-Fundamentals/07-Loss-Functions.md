@@ -20,6 +20,10 @@ For observations 0,0,9 the mean is 3 and the median 0. Total absolute error at 3
 L_1(c)=\sum_i |y_i-c|,\qquad \partial L_1(c)=\sum_i\partial |c-y_i|
 ```
 
+```math
+L_1(3)=3+3+6=12,\qquad L_1(0)=0+0+9=9
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

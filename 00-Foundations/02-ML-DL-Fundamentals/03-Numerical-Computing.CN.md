@@ -20,6 +20,10 @@
 \log\sum_i e^{x_i}=m+\log\sum_i e^{x_i-m},\quad m=\max_i x_i
 ```
 
+```math
+\log(e^{1000}+e^{1000})=\log(e^{1000}(1+1))=1000+\log 2
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

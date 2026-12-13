@@ -20,6 +20,10 @@ For responses 1,2,6 the least-squares constant is 3. Residuals are −2,−1,3 a
 R(c)=n^{-1}\sum_i(y_i-c)^2,\qquad R'(c)=2(c-\bar y)
 ```
 
+```math
+\bar y=(1+2+6)/3=3,\qquad R(3)=(4+1+9)/3=14/3
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

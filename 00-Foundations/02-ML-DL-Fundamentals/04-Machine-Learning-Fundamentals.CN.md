@@ -20,6 +20,10 @@
 R(c)=n^{-1}\sum_i(y_i-c)^2,\qquad R'(c)=2(c-\bar y)
 ```
 
+```math
+\bar y=(1+2+6)/3=3,\qquad R(3)=(4+1+9)/3=14/3
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

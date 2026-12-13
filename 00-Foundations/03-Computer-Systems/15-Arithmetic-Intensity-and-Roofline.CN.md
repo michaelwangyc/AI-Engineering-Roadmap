@@ -20,6 +20,10 @@
 P\le\min(P_{peak},I\,BW)
 ```
 
+```math
+I_{ridge}=100/20=5,\quad P\le\min(100,2\times20)=40\;\mathrm{GFLOP/s}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

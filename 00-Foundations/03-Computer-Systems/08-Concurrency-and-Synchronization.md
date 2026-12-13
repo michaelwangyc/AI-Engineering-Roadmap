@@ -20,6 +20,10 @@ Two workers read the same zero before either writes. Both compute one and both s
 x_{final}=x_0+\sum_i\Delta_i
 ```
 
+```math
+r_A=r_B=0,\quad w_A=r_A+1=1,\quad w_B=r_B+1=1
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

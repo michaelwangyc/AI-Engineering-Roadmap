@@ -20,6 +20,10 @@ An L1 lookup costs 1 ns; 10% proceed to L2 for 5 extra ns. Among those, 20% cost
 T=t_1+m_1(t_2+m_2t_m)
 ```
 
+```math
+T=1+0.1(5+0.2\times80)=3.1\;\mathrm{ns}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

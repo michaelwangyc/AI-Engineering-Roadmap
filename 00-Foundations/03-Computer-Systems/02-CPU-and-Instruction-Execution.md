@@ -20,6 +20,10 @@ With four balanced single-cycle stages, one item takes four cycles. Eight indepe
 C=k+(n-1)
 ```
 
+```math
+C_{serial}=8(4)=32,\qquad C_{pipe}=4+7=11
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

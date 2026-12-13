@@ -20,6 +20,10 @@
 T_p\ge\max(W/p,D)
 ```
 
+```math
+W=4+2+1=7,\quad D=3,\quad T_4\ge\max(7/4,3)=3
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

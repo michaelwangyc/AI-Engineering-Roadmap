@@ -20,6 +20,10 @@ For [1000,1000], both shifted terms equal one. The log partition is 1000.693147.
 \log\sum_i e^{x_i}=m+\log\sum_i e^{x_i-m},\quad m=\max_i x_i
 ```
 
+```math
+\log(e^{1000}+e^{1000})=\log(e^{1000}(1+1))=1000+\log 2
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

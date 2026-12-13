@@ -20,6 +20,10 @@ On an established connection with 2 ms RTT, 1000 request bytes plus 3000 respons
 T\approx RTT+(b_{req}+b_{resp})/R+t_{service}
 ```
 
+```math
+T=0.002+(1000+3000)/10^6+0.001=0.007\;\mathrm{s}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

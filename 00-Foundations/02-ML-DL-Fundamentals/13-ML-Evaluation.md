@@ -20,6 +20,10 @@ One user has nine correct predictions and another has one wrong prediction. Requ
 R_{\mathrm{macro}}=G^{-1}\sum_g n_g^{-1}\sum_i \ell_{gi}
 ```
 
+```math
+A_{request}=9/(9+1)=0.9,\qquad A_{user}=(9/9+0/1)/2=0.5
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

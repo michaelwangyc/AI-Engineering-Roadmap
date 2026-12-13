@@ -20,6 +20,10 @@ On one idle CPU two jobs arrive together and run FIFO for 8 and 2 ms. Responses 
 R_i=W_i+S_i
 ```
 
+```math
+\bar R_{8,2}=(8+10)/2=9,\qquad \bar R_{2,8}=(2+10)/2=6
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@ A device capable of 100 GFLOP/s and 20 GB/s has a ridge at 5 FLOP/byte. At 2 FLO
 P\le\min(P_{peak},I\,BW)
 ```
 
+```math
+I_{ridge}=100/20=5,\quad P\le\min(100,2\times20)=40\;\mathrm{GFLOP/s}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

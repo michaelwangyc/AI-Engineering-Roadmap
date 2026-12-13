@@ -20,6 +20,10 @@ On four tasks A scores [1,0,0,1] and B scores [1,1,0,1]. Differences [0,1,0,0] a
 \hat\Delta=n^{-1}\sum_i(B_i-A_i)
 ```
 
+```math
+\hat\Delta=(0+1+0+0)/4=0.25
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

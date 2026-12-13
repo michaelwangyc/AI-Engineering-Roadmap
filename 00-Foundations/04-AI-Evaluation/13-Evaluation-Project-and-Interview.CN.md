@@ -20,6 +20,10 @@
 U=\sum_i\mathbf1[correct_i\land latency_i\le D]/n
 ```
 
+```math
+U_A=(1+0+1)/3=2/3,\qquad U_B=(1+1+0)/3=2/3
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)
@@ -58,3 +62,11 @@ Is a tie sufficient for release?
 [参考答案与工程取舍](Interview-Answers.CN.md#lesson-13)
 
 [一手资料](https://arxiv.org/abs/2211.09110)
+
+## 综合实践
+
+[paired_experiment.py](paired_experiment.py) · [Results / 实测结果](Results.md)
+
+```bash
+python3 paired_experiment.py
+```

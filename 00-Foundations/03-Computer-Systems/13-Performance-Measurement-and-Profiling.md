@@ -20,6 +20,10 @@ A kernel takes 60 ms of a 100 ms request. Making it three times faster yields 40
 S=1/[(1-p)+p/s]
 ```
 
+```math
+T_{new}=40+60/3=60\;\mathrm{ms},\qquad S=100/60=5/3
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

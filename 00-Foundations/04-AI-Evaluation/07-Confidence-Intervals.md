@@ -20,6 +20,10 @@ For ten successes in ten trials, substitute observed proportion one. Solving the
 (\hat p-p)^2\le z^2p(1-p)/n
 ```
 
+```math
+1-p\le z^2p/n\quad\Longrightarrow\quad p\ge n/(n+z^2)=10/13.8416
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@
 S=n^{-1}\sum_i\mathbf1[valid_i\land correct_i\land ontime_i]
 ```
 
+```math
+S=(1+0+0)/3=1/3
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

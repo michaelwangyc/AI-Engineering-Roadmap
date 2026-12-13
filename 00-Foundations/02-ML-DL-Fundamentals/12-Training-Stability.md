@@ -20,6 +20,10 @@ A gradient [3,4] has norm 5. With threshold 2, multiply by .4 to get [1.2,1.6]. 
 g'=g\min(1,c/\|g\|_2)
 ```
 
+```math
+\sqrt{3^2+4^2}=5,\qquad (2/5)[3,4]=[1.2,1.6]
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

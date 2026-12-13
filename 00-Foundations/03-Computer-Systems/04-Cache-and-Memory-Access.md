@@ -20,6 +20,10 @@ Eight aligned 8-byte elements occupy one 64-byte line. Reading eight elements 64
 \mathrm{line}(a)=\lfloor a/L\rfloor
 ```
 
+```math
+B_{cold}=8\times64=512,\qquad B_{useful}=8\times8=64
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@
 h=wx,\quad y=wh,\quad \partial y/\partial w=h+w x
 ```
 
+```math
+\frac{d}{dw}[w(wx)]=(wx)+w(x)=6+6=12
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

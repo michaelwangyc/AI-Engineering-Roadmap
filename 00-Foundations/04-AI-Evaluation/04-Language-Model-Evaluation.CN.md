@@ -20,6 +20,10 @@ token 级评估计算模型给真实续写的概率。按实际计分 token 数�
 \mathrm{PPL}=\exp\left(\frac{\sum_d NLL_d}{\sum_d T_d}\right)
 ```
 
+```math
+-\log(0.5\times0.25^3)=7\log2,\qquad \exp(7\log2/4)=2^{7/4}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

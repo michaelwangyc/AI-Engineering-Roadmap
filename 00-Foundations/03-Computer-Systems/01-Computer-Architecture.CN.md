@@ -20,6 +20,10 @@
 t=IC\cdot CPI/f
 ```
 
+```math
+t_0=10^9(1.5)/(3\times10^9)=0.5\;\mathrm{s},\qquad t_1=0.8\times10^9(3)/(3\times10^9)=0.8\;\mathrm{s}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

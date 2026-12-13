@@ -20,6 +20,10 @@ For three correct responses at 80,110,90 ms and a 100 ms deadline, useful succes
 U=\sum_i\mathbf1[correct_i\land latency_i\le D]/n
 ```
 
+```math
+U_A=(1+0+1)/3=2/3,\qquad U_B=(1+1+0)/3=2/3
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)
@@ -56,3 +60,11 @@ Is a tie sufficient for release?
 [Answer and engineering trade-off](Interview-Answers.md#lesson-13)
 
 [Primary reading](https://arxiv.org/abs/2211.09110)
+
+## End-to-end lab
+
+[paired_experiment.py](paired_experiment.py) · [Results / 实测结果](Results.md)
+
+```bash
+python3 paired_experiment.py
+```

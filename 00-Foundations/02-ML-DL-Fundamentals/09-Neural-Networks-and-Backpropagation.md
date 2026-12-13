@@ -20,6 +20,10 @@ With w=3 and x=2, h=6 and y=18. Differentiating just the final use gives 6. Incl
 h=wx,\quad y=wh,\quad \partial y/\partial w=h+w x
 ```
 
+```math
+\frac{d}{dw}[w(wx)]=(wx)+w(x)=6+6=12
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

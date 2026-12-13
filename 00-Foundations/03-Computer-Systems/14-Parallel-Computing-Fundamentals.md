@@ -20,6 +20,10 @@ Summing eight numbers using a balanced binary tree needs seven additions and thr
 T_p\ge\max(W/p,D)
 ```
 
+```math
+W=4+2+1=7,\quad D=3,\quad T_4\ge\max(7/4,3)=3
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

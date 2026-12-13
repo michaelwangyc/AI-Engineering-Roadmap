@@ -20,6 +20,10 @@ Among 1000 requests, 10 are defective. Nine trigger alarms, as do 99 healthy req
 P(D\mid A)=\frac{P(A\mid D)P(D)}{P(A\mid D)P(D)+P(A\mid \neg D)P(\neg D)}
 ```
 
+```math
+P(D,A)=0.01(0.9)=0.009,\quad P(A)=0.009+0.99(0.1)=0.108,\quad P(D\mid A)=1/12
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

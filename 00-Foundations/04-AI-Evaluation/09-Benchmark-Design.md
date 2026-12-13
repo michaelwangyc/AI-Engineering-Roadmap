@@ -20,6 +20,10 @@ Nine short requests take 10 ms each and one long request takes 100 ms. Request-a
 \bar t=\sum_h n_h\bar t_h/\sum_h n_h
 ```
 
+```math
+\bar t=(9\times10+1\times100)/10=19\;\mathrm{ms}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

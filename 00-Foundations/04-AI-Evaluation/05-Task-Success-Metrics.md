@@ -20,6 +20,10 @@ Three outputs are all correct, but one has invalid schema and another is late. O
 S=n^{-1}\sum_i\mathbf1[valid_i\land correct_i\land ontime_i]
 ```
 
+```math
+S=(1+0+0)/3=1/3
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

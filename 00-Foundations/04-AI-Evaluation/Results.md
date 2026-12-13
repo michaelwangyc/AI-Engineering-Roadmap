@@ -36,3 +36,16 @@ Ran 28 tests in 0.001s
 
 OK
 ```
+
+## End-to-end experiment · 综合实验
+
+Use 40 synthetic group-level outcome pairs. Resample paired groups with replacement using seed 17. The 2.5th and 97.5th percentiles of 5000 resampled mean differences illustrate sampling uncertainty under an independent-group assumption. The synthetic groups do not establish an effect on real traffic.
+
+使用 40 组合成的组级配对结果，种子 17，按组有放回重采样。5000 次均值差的第 2.5 和第 97.5 百分位展示独立群组假设下的抽样不确定性。合成结果不能证明真实流量上的效应。
+
+[paired_experiment.py](paired_experiment.py)
+
+```text
+groups=40, fixes/losses=(16, 8), delta=0.200
+5000 paired resamples, seed 17, percentile interval=[-0.025, 0.425]
+```

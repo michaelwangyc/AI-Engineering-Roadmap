@@ -20,6 +20,10 @@ If routine tasks comprise 80% of traffic and have 95% success while difficult ta
 U=\sum_s p_s u_s
 ```
 
+```math
+U=0.8(0.95)+0.2(0.5)=0.86
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

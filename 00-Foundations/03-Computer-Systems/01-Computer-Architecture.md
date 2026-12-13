@@ -20,6 +20,10 @@ One billion instructions averaging 1.5 cycles at 3 GHz take .5 seconds. Reducing
 t=IC\cdot CPI/f
 ```
 
+```math
+t_0=10^9(1.5)/(3\times10^9)=0.5\;\mathrm{s},\qquad t_1=0.8\times10^9(3)/(3\times10^9)=0.8\;\mathrm{s}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

@@ -20,6 +20,10 @@
 \hat\Delta=n^{-1}\sum_i(B_i-A_i)
 ```
 
+```math
+\hat\Delta=(0+1+0+0)/4=0.25
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

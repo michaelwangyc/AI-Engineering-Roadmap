@@ -20,6 +20,10 @@ With 4096-byte pages, virtual address 8205 has page 2 and offset 13. If page 2 m
 a=pS+o,\quad 0\le o<S
 ```
 
+```math
+8205=2(4096)+13,\qquad 7(4096)+13=28685
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

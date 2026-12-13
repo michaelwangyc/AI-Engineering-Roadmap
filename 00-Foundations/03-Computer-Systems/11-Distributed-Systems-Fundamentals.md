@@ -20,6 +20,10 @@ With five replicas, a write acknowledged by three and a read from three share at
 \lvert R\cap W\rvert\ge\max(0,r+w-n)
 ```
 
+```math
+|R\cap W|=|R|+|W|-|R\cup W|\ge3+3-5=1
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

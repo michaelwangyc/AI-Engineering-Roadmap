@@ -20,6 +20,10 @@
 M_{threads}=M_{shared}+nM_{private}
 ```
 
+```math
+M_{shared}=100+4(5)=120\;\mathrm{MiB},\quad M_{copies}=4(100+5)=420\;\mathrm{MiB}
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

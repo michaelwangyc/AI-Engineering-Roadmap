@@ -20,6 +20,10 @@ Training labels [1,2,3] give prediction 2. Held-out [3,5] give errors 1 and 3, h
 \mathrm{MSE}_{test}=n^{-1}\sum_i(y_i-\bar y_{train})^2
 ```
 
+```math
+\bar y_{train}=2,\qquad [(3-2)^2+(5-2)^2]/2=5
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)
@@ -57,3 +61,11 @@ How would you defend a claimed improvement?
 [Answer and engineering trade-off](Interview-Answers.md#lesson-14)
 
 [Primary reading](https://scikit-learn.org/stable/common_pitfalls.html)
+
+## End-to-end lab
+
+[train_experiment.py](train_experiment.py) · [Results / 实测结果](Results.md)
+
+```bash
+python3 train_experiment.py
+```

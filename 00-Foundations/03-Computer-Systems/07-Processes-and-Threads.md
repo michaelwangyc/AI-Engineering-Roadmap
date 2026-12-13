@@ -20,6 +20,10 @@ Four workers each need 5 MiB private and read one shared 100 MiB table. An ideal
 M_{threads}=M_{shared}+nM_{private}
 ```
 
+```math
+M_{shared}=100+4(5)=120\;\mathrm{MiB},\quad M_{copies}=4(100+5)=420\;\mathrm{MiB}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

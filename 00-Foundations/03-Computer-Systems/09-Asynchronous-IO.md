@@ -20,6 +20,10 @@ Ten independent equal 4 ms reads issued in waves of three need four waves or 16 
 T=\lceil n/k\rceil t
 ```
 
+```math
+T_3=\lceil10/3\rceil(4)=16\;\mathrm{ms},\qquad T_1=10(4)=40\;\mathrm{ms}
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)

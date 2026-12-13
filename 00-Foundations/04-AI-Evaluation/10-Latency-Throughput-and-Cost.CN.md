@@ -20,6 +20,10 @@
 G=N_{valid,ontime}/T,\qquad C_s=C_{total}/N_{success}
 ```
 
+```math
+Q=100/20=5,\quad G=80/20=4,\quad C_s=12/80=0.15
+```
+
 ## 实现与验证
 
 用 Python 复现手算过程，执行最后一行前先预测结果。共享模块包含本实现。 [cpu_lab.py](cpu_lab.py)

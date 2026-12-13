@@ -20,6 +20,10 @@ Seed x=3 with tangent 1. Squaring yields (9,6), multiplying by x yields (27,27).
 (a,\dot a)(b,\dot b)=(ab,a\dot b+b\dot a)
 ```
 
+```math
+(3,1)^2=(9,6),\qquad (9,6)(3,1)=(27,9+18)=(27,27)
+```
+
 ## Implement and check the prediction
 
 Reproduce the worked example in Python. Predict the result before executing the last line. The shared module contains this implementation. [cpu_lab.py](cpu_lab.py)
