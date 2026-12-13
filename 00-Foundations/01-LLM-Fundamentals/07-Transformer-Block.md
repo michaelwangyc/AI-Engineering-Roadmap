@@ -29,11 +29,11 @@ With X shaped $`[B,T,d]`$, a pre-norm block computes
 
 ```math
 \begin{aligned}
-U&=\operatorname{Norm}_1(X),\\
-A&=\operatorname{CausalMHA}(U),\\
+U&=\mathrm{Norm}_1(X),\\
+A&=\mathrm{CausalMHA}(U),\\
 Y&=X+A,\\
-V&=\operatorname{Norm}_2(Y),\\
-F&=\operatorname{FFN}(V),\\
+V&=\mathrm{Norm}_2(Y),\\
+F&=\mathrm{FFN}(V),\\
 Z&=Y+F.
 \end{aligned}
 ```
@@ -65,28 +65,28 @@ For a hidden row x of width d, LayerNorm computes the mean and population varian
 \begin{aligned}
 \mu&=\frac1d\sum_{i=1}^d x_i,\\
 \sigma^2&=\frac1d\sum_{i=1}^d(x_i-\mu)^2,\\
-\operatorname{LN}(x)_i&=\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\varepsilon}}+\beta_i.
+\mathrm{LN}(x)_i&=\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\varepsilon}}+\beta_i.
 \end{aligned}
 ```
 
 Gamma and beta are learned feature-wise scale and shift; epsilon prevents division by zero. For x=[3,4], gamma=[1,1], beta=[0,0], ignoring epsilon for the example,
 
 ```math
-\mu=3.5,\quad \sigma^2=0.25,\quad \operatorname{LN}(x)=[-1,1].
+\mu=3.5,\quad \sigma^2=0.25,\quad \mathrm{LN}(x)=[-1,1].
 ```
 
 RMSNorm instead uses the uncentered root mean square:
 
 ```math
 r(x)=\sqrt{\frac1d\sum_{i=1}^d x_i^2+\varepsilon},\qquad
-\operatorname{RMSNorm}(x)_i=\gamma_i\frac{x_i}{r(x)}.
+\mathrm{RMSNorm}(x)_i=\gamma_i\frac{x_i}{r(x)}.
 ```
 
 For the same example,
 
 ```math
 r(x)=\sqrt{\frac{9+16}{2}}=\sqrt{12.5},\quad
-\operatorname{RMSNorm}(x)\approx[0.848528,1.131371].
+\mathrm{RMSNorm}(x)\approx[0.848528,1.131371].
 ```
 
 Unlike LayerNorm, RMSNorm does not subtract the mean. Both use each token's own features rather than batch statistics. With unit scales and negligible epsilon, RMSNorm produces a vector whose mean square is one, not necessarily mean zero. Epsilon and dtype matter for near-zero activations; implementations often accumulate statistics in higher precision. Neither normalization guarantees stable training by itself.
@@ -105,13 +105,13 @@ The identity term provides a direct gradient contribution in addition to the bra
 Pre-norm places normalization inside each residual branch:
 
 ```math
-y=x+F(\operatorname{Norm}(x)).
+y=x+F(\mathrm{Norm}(x)).
 ```
 
 Post-norm normalizes after the residual addition:
 
 ```math
-y=\operatorname{Norm}(x+F(x)).
+y=\mathrm{Norm}(x+F(x)).
 ```
 
 For pre-norm, the residual derivative contains an explicit identity outside the normalization. For post-norm, the normalization Jacobian multiplies the residual derivative. This difference can affect optimization in deep stacks. The original Transformer used post-norm; many modern decoder-only LLMs use pre-norm plus a final norm. Do not change norm placement in a trained checkpoint and expect identical behavior.
@@ -121,7 +121,7 @@ For pre-norm, the residual derivative contains an explicit identity outside the 
 With row-vector inputs, a standard FFN expands to intermediate width m and contracts back to d:
 
 ```math
-\operatorname{FFN}(x)=\phi(xW_{\mathrm{up}}+b_{\mathrm{up}})W_{\mathrm{down}}+b_{\mathrm{down}},
+\mathrm{FFN}(x)=\phi(xW_{\mathrm{up}}+b_{\mathrm{up}})W_{\mathrm{down}}+b_{\mathrm{down}},
 ```
 
 where $`W_{\mathrm{up}}`$ has shape $`[d,m]`$ and $`W_{\mathrm{down}}`$ $`[m,d]`$. ReLU and GELU are examples of activation functions. In many modern LLMs, a gated variant called SwiGLU uses a third projection:
@@ -129,8 +129,8 @@ where $`W_{\mathrm{up}}`$ has shape $`[d,m]`$ and $`W_{\mathrm{down}}`$ $`[m,d]`
 ```math
 \begin{aligned}
 g&=xW_g,\qquad u=xW_u,\\
-\operatorname{SiLU}(g)&=g\odot\sigma(g),\qquad \sigma(a)=\frac{1}{1+e^{-a}},\\
-\operatorname{SwiGLU}(x)&=(\operatorname{SiLU}(g)\odot u)W_d.
+\mathrm{SiLU}(g)&=g\odot\sigma(g),\qquad \sigma(a)=\frac{1}{1+e^{-a}},\\
+\mathrm{SwiGLU}(x)&=(\mathrm{SiLU}(g)\odot u)W_d.
 \end{aligned}
 ```
 
@@ -145,7 +145,7 @@ Use a deliberately small model with one token, $`d=m=2`$, unit RMSNorm scales, n
 Step 1: normalize the input row.
 
 ```math
-X=[3,4],\qquad U=\operatorname{RMSNorm}(X)\approx[0.848528,1.131371].
+X=[3,4],\qquad U=\mathrm{RMSNorm}(X)\approx[0.848528,1.131371].
 ```
 
 Step 2: causal attention has $`Q=K=V=U`$ and one allowed key. Since its weight is one, $`A=U`$ with identity output projection. Add the residual.
@@ -157,7 +157,7 @@ Y=X+U\approx[3.848528,5.131371].
 Step 3: Y is a positive scalar multiple of X, so RMSNorm produces the same row in this zero-epsilon illustration.
 
 ```math
-V=\operatorname{RMSNorm}(Y)\approx[0.848528,1.131371].
+V=\mathrm{RMSNorm}(Y)\approx[0.848528,1.131371].
 ```
 
 Step 4: use identity gate, up and down projections. The i-th FFN output is SiLU(V_i)V_i.

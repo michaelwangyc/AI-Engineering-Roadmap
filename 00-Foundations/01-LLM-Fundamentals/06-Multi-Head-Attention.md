@@ -43,13 +43,13 @@ Split the last dimension into heads, then transpose time and heads:
 For each head h,
 
 ```math
-O_h=\operatorname{softmax}\left(\frac{Q_hK_h^\top}{\sqrt{d_h}}+M\right)V_h.
+O_h=\mathrm{softmax}\left(\frac{Q_hK_h^\top}{\sqrt{d_h}}+M\right)V_h.
 ```
 
 The transpose above refers to the last two axes of K. Each head produces [B,T,64], and the attention scores have shape [B,12,T,T]. Merge head outputs along the channel dimension, then apply output matrix W_O:
 
 ```math
-Y=\operatorname{Concat}(O_1,\ldots,O_H)W_O,\qquad W_O\in\mathbb{R}^{d\times d}.
+Y=\mathrm{Concat}(O_1,\ldots,O_H)W_O,\qquad W_O\in\mathbb{R}^{d\times d}.
 ```
 
 The actual operation on $`[B,H,T,d_h]`$ is transpose back to $`[B,T,H,d_h]`$, then reshape to $`[B,T,d]`$. Simply reshaping the head-major tensor without transposing can silently mix positions. The output projection combines features across heads and restores the residual-stream width.
@@ -89,7 +89,7 @@ The second query uses different distributions in its two heads. Notice that this
 Use $`H_q`$ query heads and $`H_{kv}`$ KV heads, with $`d_h=d/H_q`$ and $`H_q`$ divisible by H_kv. In multi-head attention (MHA), H_kv=H_q. Multi-query attention (MQA) uses H_kv=1. Grouped-query attention (GQA) shares one key/value head among a group of query heads. For query head index h starting from zero:
 
 ```math
-g=\frac{H_q}{H_{kv}},\qquad \operatorname{kv}(h)=\left\lfloor\frac{h}{g}\right\rfloor.
+g=\frac{H_q}{H_{kv}},\qquad \mathrm{kv}(h)=\left\lfloor\frac{h}{g}\right\rfloor.
 ```
 
 If $`H_q=4`$ and $`H_{kv}=2`$, heads 0 and 1 use KV head 0; heads 2 and 3 use KV head 1. Each query head still has its own query and attention distribution. Sharing does not reduce the number of score rows by the same factor as the cache.

@@ -62,10 +62,10 @@ p_i=\frac{\exp(z_i)}{\sum_{j=1}^V\exp(z_j)}.
 
 ```math
 p_i=\frac{e^{z_i-m}}{\sum_j e^{z_j-m}},\qquad
-\operatorname{LSE}(z)=m+\ln\sum_j e^{z_j-m}.
+\mathrm{LSE}(z)=m+\ln\sum_j e^{z_j-m}.
 ```
 
-LSE 即对数指数和（Log-Sum-Exp）。对数概率 $`\ln p_i=z_i-\operatorname{LSE}(z)`$，因此不必先产生可能下溢的概率。
+LSE 即对数指数和（Log-Sum-Exp）。对数概率 $`\ln p_i=z_i-\mathrm{LSE}(z)`$，因此不必先产生可能下溢的概率。
 
 对 [1000,1000,999]，平移得到 [0,0,-1]：
 
@@ -83,14 +83,14 @@ p=\frac{[1,1,e^{-1}]}{2+e^{-1}}
 ```math
 \begin{aligned}
 L&=-\sum_i q_i\ln p_i=-\ln p_y\\
-&=\operatorname{LSE}(z)-z_y.
+&=\mathrm{LSE}(z)-z_y.
 \end{aligned}
 ```
 
 上一例若目标为第三个 token，损失 $`L=1+\ln(2+e^{-1})\approx1.861995`$。对 LSE 求导：
 
 ```math
-\frac{\partial\operatorname{LSE}(z)}{\partial z_i}=\frac{e^{z_i}}{\sum_j e^{z_j}}=p_i.
+\frac{\partial\mathrm{LSE}(z)}{\partial z_i}=\frac{e^{z_i}}{\sum_j e^{z_j}}=p_i.
 ```
 
 所以
@@ -103,7 +103,7 @@ L&=-\sum_i q_i\ln p_i=-\ln p_y\\
 
 ## Part 4 — 生成策略与温度
 
-语言模型定义分布，解码器选择 token。贪心解码（Greedy Decoding）取 $`\operatorname{arg\,max}_i z_i`$，在分数与平局规则固定时是确定性的。类别采样（categorical sampling）按概率随机抽取；相同 prompt 的独立随机抽样仍可得到不同回答。
+语言模型定义分布，解码器选择 token。贪心解码（Greedy Decoding）取 $`\mathrm{arg\,max}_i z_i`$，在分数与平局规则固定时是确定性的。类别采样（categorical sampling）按概率随机抽取；相同 prompt 的独立随机抽样仍可得到不同回答。
 
 正温度 $`\tau>0`$ 在归一化前除以 logits：
 

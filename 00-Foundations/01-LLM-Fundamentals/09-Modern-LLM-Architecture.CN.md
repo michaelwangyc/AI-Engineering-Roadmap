@@ -101,7 +101,7 @@ y\approx0.731059[2,0]+0.268941[0,4]=[1.462118,1.075766].
 量化（Quantization）用低精度表示数值。简单的对称整数量化选择正尺度 s，将 x/s 四舍五入、裁剪到整数范围，再近似恢复 x：
 
 ```math
-q=\operatorname{clip}(\operatorname{round}(x/s),q_{\min},q_{\max}),\qquad \hat x=sq.
+q=\mathrm{clip}(\mathrm{round}(x/s),q_{\min},q_{\max}),\qquad \hat x=sq.
 ```
 
 若 s=0.1、x=0.34，则 q=3、恢复值 0.3，误差 -0.04。真实权重量化通常使用分组、尺度，有时使用零点，并由内核反量化或直接运算。60 亿参数 FP16 权重载荷为 12 GB，理想打包四位权重为 3 GB，不计尺度、元数据及未量化层。低精度不一定更快，取决于硬件与带宽。KV Cache 精度是另一项独立选择。

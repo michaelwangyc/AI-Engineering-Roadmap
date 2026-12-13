@@ -68,9 +68,9 @@ Row i is the query position, column j is the source key position. Why divide by 
 ```math
 \begin{aligned}
 \mathbb{E}[q_\ell k_\ell]&=0,\\
-\operatorname{Var}(q_\ell k_\ell)&=\mathbb{E}[q_\ell^2]\mathbb{E}[k_\ell^2]=1,\\
-\operatorname{Var}(qk^\top)&=d_k,\\
-\operatorname{Var}(qk^\top/\sqrt{d_k})&=1.
+\mathrm{Var}(q_\ell k_\ell)&=\mathbb{E}[q_\ell^2]\mathbb{E}[k_\ell^2]=1,\\
+\mathrm{Var}(qk^\top)&=d_k,\\
+\mathrm{Var}(qk^\top/\sqrt{d_k})&=1.
 \end{aligned}
 ```
 
@@ -81,7 +81,7 @@ Normalize each query row, not the entire matrix.
 The complete attention operation is:
 
 ```math
-\operatorname{Attention}(Q,K,V)=\operatorname{softmax}_{\mathrm{row}}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}_{\mathrm{row}}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
 ```
 
  For an allowed key j,

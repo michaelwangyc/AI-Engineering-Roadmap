@@ -24,11 +24,11 @@ For a row $`x=[x_1,x_2]`$, weights $`w=[w_1,w_2]`$ and bias b, a neuron first co
 
 ### 2. Why nonlinearity is essential
 
-Consider $`f(x)=xW_1+b_1`$ followed by $`g(y)=yW_2+b_2`$. Substituting gives $`g(f(x))=x(W_1W_2)+(b_1W_2+b_2)`$. Stacking affine layers alone produces another affine transformation. Nonlinear activation breaks this equivalence. $`\operatorname{ReLU}(z)=\max(0,z)`$, $`\sigma(z)=\frac{1}{1+e^{-z}}`$, $`\operatorname{SiLU}(z)=z\sigma(z)`$, $`\operatorname{GELU}(z)=z\Phi(z)`$, where Φ is the standard normal cumulative distribution. ReLU has a sharp boundary and zero gradient on the negative side; sigmoid saturates for large magnitudes; SiLU and GELU are smoother and widely used in modern networks. For $`z=-1`$, ReLU=0, sigmoid≈.269, SiLU≈−.269. These are not interchangeable: changing activations changes the learned function and checkpoint compatibility.
+Consider $`f(x)=xW_1+b_1`$ followed by $`g(y)=yW_2+b_2`$. Substituting gives $`g(f(x))=x(W_1W_2)+(b_1W_2+b_2)`$. Stacking affine layers alone produces another affine transformation. Nonlinear activation breaks this equivalence. $`\mathrm{ReLU}(z)=\max(0,z)`$, $`\sigma(z)=\frac{1}{1+e^{-z}}`$, $`\mathrm{SiLU}(z)=z\sigma(z)`$, $`\mathrm{GELU}(z)=z\Phi(z)`$, where Φ is the standard normal cumulative distribution. ReLU has a sharp boundary and zero gradient on the negative side; sigmoid saturates for large magnitudes; SiLU and GELU are smoother and widely used in modern networks. For $`z=-1`$, ReLU=0, sigmoid≈.269, SiLU≈−.269. These are not interchangeable: changing activations changes the learned function and checkpoint compatibility.
 
 ### 3. Complete forward pass
 
-Let x=[2,−1], $`W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix}`$, $`b_1=[-1,0]`$, $`W_2=\begin{bmatrix}3\\2\end{bmatrix}`$. Compute $`z=xW_1+b_1=[1,-1]`$; $`h=\operatorname{ReLU}(z)=[1,0]`$; $`y=hW_2=3`$. Suppose the target $`t=1`$ and $`L=\frac{1}{2}(y-t)^2=2`$. This scalar loss quantifies the model's error. In language modeling the target is typically a token ID and the loss is cross-entropy, rather than this regression loss, but the chain rule works the same way.
+Let x=[2,−1], $`W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix}`$, $`b_1=[-1,0]`$, $`W_2=\begin{bmatrix}3\\2\end{bmatrix}`$. Compute $`z=xW_1+b_1=[1,-1]`$; $`h=\mathrm{ReLU}(z)=[1,0]`$; $`y=hW_2=3`$. Suppose the target $`t=1`$ and $`L=\frac{1}{2}(y-t)^2=2`$. This scalar loss quantifies the model's error. In language modeling the target is typically a token ID and the loss is cross-entropy, rather than this regression loss, but the chain rule works the same way.
 
 ### 4. Backpropagation by hand
 
@@ -82,7 +82,7 @@ Stacking affine maps still gives an affine map, motivating nonlinearity:
 
 
 ```math
-\begin{aligned}\operatorname{ReLU}(z)&=\max(0,z),\\\sigma(z)&=\frac{1}{1+e^{-z}},\\\operatorname{SiLU}(z)&=z\sigma(z),\\\operatorname{GELU}(z)&=z\Phi(z).\end{aligned}
+\begin{aligned}\mathrm{ReLU}(z)&=\max(0,z),\\\sigma(z)&=\frac{1}{1+e^{-z}},\\\mathrm{SiLU}(z)&=z\sigma(z),\\\mathrm{GELU}(z)&=z\Phi(z).\end{aligned}
 ```
 
 Here $`\Phi`$ is the standard normal CDF. Now derive the complete two-layer example from the lesson.
@@ -94,7 +94,7 @@ x=\begin{bmatrix}2&-1\end{bmatrix},\quad W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix
 
 
 ```math
-\begin{aligned}z&=xW_1+b_1=[1,-1],\\h&=\operatorname{ReLU}(z)=[1,0],\\y&=hW_2=3,\\L&=\tfrac{1}{2}(y-t)^2=\tfrac{1}{2}(3-1)^2=2.\end{aligned}
+\begin{aligned}z&=xW_1+b_1=[1,-1],\\h&=\mathrm{ReLU}(z)=[1,0],\\y&=hW_2=3,\\L&=\tfrac{1}{2}(y-t)^2=\tfrac{1}{2}(3-1)^2=2.\end{aligned}
 ```
 
 Backpropagate using the chain rule with target $`t=1`$:
@@ -124,7 +124,7 @@ Check the derivative of a scalar weight $`w`$ with central finite differences aw
 Transformer position-wise FFN shapes and parameter count (bias omitted):
 
 ```math
-\underbrace{X}_{B\times T\times d}\ \longrightarrow\ \underbrace{A}_{B\times T\times m}\ \longrightarrow\ \operatorname{ReLU}(A)\ \longrightarrow\ \underbrace{Y}_{B\times T\times d}
+\underbrace{X}_{B\times T\times d}\ \longrightarrow\ \underbrace{A}_{B\times T\times m}\ \longrightarrow\ \mathrm{ReLU}(A)\ \longrightarrow\ \underbrace{Y}_{B\times T\times d}
 ```
 
 

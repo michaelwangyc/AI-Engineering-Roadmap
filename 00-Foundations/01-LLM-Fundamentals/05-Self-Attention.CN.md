@@ -68,9 +68,9 @@ S=\frac{QK^\top}{\sqrt{d_k}}\in\mathbb{R}^{T\times T}.
 ```math
 \begin{aligned}
 \mathbb{E}[q_\ell k_\ell]&=0,\\
-\operatorname{Var}(q_\ell k_\ell)&=\mathbb{E}[q_\ell^2]\mathbb{E}[k_\ell^2]=1,\\
-\operatorname{Var}(qk^\top)&=d_k,\\
-\operatorname{Var}(qk^\top/\sqrt{d_k})&=1.
+\mathrm{Var}(q_\ell k_\ell)&=\mathbb{E}[q_\ell^2]\mathbb{E}[k_\ell^2]=1,\\
+\mathrm{Var}(qk^\top)&=d_k,\\
+\mathrm{Var}(qk^\top/\sqrt{d_k})&=1.
 \end{aligned}
 ```
 
@@ -81,7 +81,7 @@ S=\frac{QK^\top}{\sqrt{d_k}}\in\mathbb{R}^{T\times T}.
 完整的注意力公式可以写为：
 
 ```math
-\operatorname{Attention}(Q,K,V)=\operatorname{softmax}_{\mathrm{row}}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}_{\mathrm{row}}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
 ```
 
 对允许访问的键 j：

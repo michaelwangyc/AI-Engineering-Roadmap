@@ -38,7 +38,7 @@ Q'(K')^\top=P(QK^\top)P^\top.
 Row softmax preserves the corresponding permutation of rows and columns, so
 
 ```math
-\operatorname{Attn}(PX)=P\operatorname{Attn}(X).
+\mathrm{Attn}(PX)=P\mathrm{Attn}(X).
 ```
 
 This does not say the output sequence is unchanged; it says the layer has no inherent preference for an absolute order beyond its input arrangement. A fixed causal mask breaks arbitrary permutation equivariance by allowing only earlier positions. Causal attention can therefore learn some order information even without explicit position encodings. However, visibility alone is not an explicit numeric representation of relative distance, and learned position mechanisms give the model additional structure.
@@ -140,7 +140,7 @@ At key position 4, rotation is $`2\pi`$, so the key is $`[1,0]^\top`$ and its do
 A real model uses many frequencies. For $`d_h=4`$, base=10000 and vector [1,0,1,0], position 1 rotates adjacent pairs by 1 and .01 radians:
 
 ```math
-\operatorname{RoPE}(x,1)\approx[0.540302,0.841471,0.999950,0.010000].
+\mathrm{RoPE}(x,1)\approx[0.540302,0.841471,0.999950,0.010000].
 ```
 
 The input norm and output norm are both $`\sqrt{2}`$, up to rounding. Do not confuse this rotation with the sinusoidal encoding added to the input in Part 2.

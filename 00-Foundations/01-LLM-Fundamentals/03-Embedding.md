@@ -44,7 +44,7 @@ Words that occur in related contexts can receive related predictive signals. Wor
 
 ### 5. Similarity and the limits of static embeddings
 
-Cosine similarity is $`\frac{a^\top b}{\|a\|_2\|b\|_2}`$, defined for nonzero vectors. Take a=[1,0], b=[2,1], c=[−1,0]. Then $`\operatorname{cosim}(a,b)=2/\sqrt{5}\approx0.894`$ and $`\operatorname{cosim}(a,c)=-1`$. Dot product also depends on length: scaling b by 10 changes the dot product but not cosine. These are mathematical comparisons, not evidence that arbitrary raw token rows provide good search rankings.
+Cosine similarity is $`\frac{a^\top b}{\|a\|_2\|b\|_2}`$, defined for nonzero vectors. Take a=[1,0], b=[2,1], c=[−1,0]. Then $`\mathrm{cosim}(a,b)=2/\sqrt{5}\approx0.894`$ and $`\mathrm{cosim}(a,c)=-1`$. Dot product also depends on length: scaling b by 10 changes the dot product but not cosine. These are mathematical comparisons, not evidence that arbitrary raw token rows provide good search rankings.
 
 The token "bank" can initially have the same embedding in two contexts (assuming the same ID), while its later hidden states differ. A decoder-only model at a position can use preceding tokens; it cannot use future words. Thus "river bank" and "investment bank" can receive different representations. A sentence embedding model produces a fixed-size representation of a text, often using pooling and a retrieval-oriented training objective. Averaging GPT input embeddings is not equivalent to using a trained retrieval model. Retrieval training will be studied later.
 
@@ -118,13 +118,13 @@ s_+=2,\ s_1^-=-1\implies L\approx0.126928+0.313262=0.440190
 Write cosim for the cosine similarity of nonzero vectors (not the cosine function applied to an angle):
 
 ```math
-\operatorname{cosim}(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}=\frac{\sum_{j=1}^{d}a_jb_j}{\sqrt{\sum_{j=1}^{d}a_j^2}\sqrt{\sum_{j=1}^{d}b_j^2}}
+\mathrm{cosim}(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}=\frac{\sum_{j=1}^{d}a_jb_j}{\sqrt{\sum_{j=1}^{d}a_j^2}\sqrt{\sum_{j=1}^{d}b_j^2}}
 ```
 
 
 
 ```math
-a=[1,0],\ b=[2,1],\ c=[-1,0]\quad\Longrightarrow\quad\operatorname{cosim}(a,b)=\frac{2}{\sqrt{5}}\approx0.8944,\quad \operatorname{cosim}(a,c)=-1
+a=[1,0],\ b=[2,1],\ c=[-1,0]\quad\Longrightarrow\quad\mathrm{cosim}(a,b)=\frac{2}{\sqrt{5}}\approx0.8944,\quad \mathrm{cosim}(a,c)=-1
 ```
 
 LM head with tied output weights:

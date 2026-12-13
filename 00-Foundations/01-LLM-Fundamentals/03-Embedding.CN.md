@@ -44,7 +44,7 @@
 
 ### 5. 相似度与静态嵌入的局限性
 
-余弦相似度（cosine similarity）是 $`\frac{a^\top b}{\|a\|_2\|b\|_2}`$，要求两个向量非零。取 a=[1,0]、b=[2,1]、c=[−1,0]，$`\operatorname{cosim}(a,b)=2/\sqrt{5}\approx0.894`$，$`\operatorname{cosim}(a,c)=-1`$。点积（dot product）还受长度影响：将 b 乘以 10 会改变点积而不改变余弦相似度。这些只是数学比较，不能证明任意模型的原始 token 行适合做语义检索。
+余弦相似度（cosine similarity）是 $`\frac{a^\top b}{\|a\|_2\|b\|_2}`$，要求两个向量非零。取 a=[1,0]、b=[2,1]、c=[−1,0]，$`\mathrm{cosim}(a,b)=2/\sqrt{5}\approx0.894`$，$`\mathrm{cosim}(a,c)=-1`$。点积（dot product）还受长度影响：将 b 乘以 10 会改变点积而不改变余弦相似度。这些只是数学比较，不能证明任意模型的原始 token 行适合做语义检索。
 
 如果两处 bank 对应相同 ID，初始嵌入相同，但后续隐藏状态（hidden state）可能不同。Decoder-only 模型在当前位置可以使用前文，不能使用未来文字。因此 river bank 与 investment bank 可形成不同表示。句子嵌入模型（sentence embedding model）将整段文本转换成固定宽度向量，通常需要池化及针对检索的训练目标。简单平均 GPT 的输入嵌入不等于使用训练好的检索模型；后续检索章节会深化这一点。
 
@@ -118,13 +118,13 @@ s_+=2,\ s_1^-=-1\implies L\approx0.126928+0.313262=0.440190
 用 cosim 表示非零向量的余弦相似度（而不是角度的余弦函数）：
 
 ```math
-\operatorname{cosim}(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}=\frac{\sum_{j=1}^{d}a_jb_j}{\sqrt{\sum_{j=1}^{d}a_j^2}\sqrt{\sum_{j=1}^{d}b_j^2}}
+\mathrm{cosim}(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}=\frac{\sum_{j=1}^{d}a_jb_j}{\sqrt{\sum_{j=1}^{d}a_j^2}\sqrt{\sum_{j=1}^{d}b_j^2}}
 ```
 
 
 
 ```math
-a=[1,0],\ b=[2,1],\ c=[-1,0]\quad\Longrightarrow\quad\operatorname{cosim}(a,b)=\frac{2}{\sqrt{5}}\approx0.8944,\quad \operatorname{cosim}(a,c)=-1
+a=[1,0],\ b=[2,1],\ c=[-1,0]\quad\Longrightarrow\quad\mathrm{cosim}(a,b)=\frac{2}{\sqrt{5}}\approx0.8944,\quad \mathrm{cosim}(a,c)=-1
 ```
 
 共享输出权重的 LM Head：

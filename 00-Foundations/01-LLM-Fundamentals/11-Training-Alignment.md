@@ -43,7 +43,7 @@ For target probabilities [0.5,0.25,0.8],
 \begin{aligned}
 L&=-\frac{\ln0.5+\ln0.25+\ln0.8}{3}\\
 &=\frac{\ln 10}{3}\approx0.767528,\\
-\operatorname{PPL}&=e^L\approx2.154435.
+\mathrm{PPL}&=e^L\approx2.154435.
 \end{aligned}
 ```
 
@@ -118,7 +118,7 @@ PPO (Proximal Policy Optimization) is one policy optimization method. At a sampl
 Its clipped surrogate (to maximize) is
 
 ```math
-L_{\mathrm{clip}}=\mathbb{E}\!\left[\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
+L_{\mathrm{clip}}=\mathbb{E}\!\left[\min\big(\rho A,\mathrm{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
 ```
 
 For A=1, rho=1.4, epsilon=.2, the unclipped term is 1.4 and the clipped term 1.2, so the minimum is 1.2. With negative advantage the clipping behavior differs; this is not a hard guarantee on every parameter update or the KL divergence. Practical RLHF also needs advantage estimates, reward handling, rollout sampling and often a value model. We do not implement distributed PPO in the AI Engineer track.
@@ -134,7 +134,7 @@ m=\ln\frac{\pi_\theta(y^+|x)}{\pi_\theta(y^-|x)}
 
 ```math
 L_{\mathrm{DPO}}=-\ln\sigma(\beta m)
-=\operatorname{softplus}(-\beta m).
+=\mathrm{softplus}(-\beta m).
 ```
 
 If the policy gap is 2, reference gap 1, and $`\beta=0.5`$, the margin is 1 and loss is -ln(sigmoid(.5))≈.474077. At zero margin the loss is ln2. Its derivative is

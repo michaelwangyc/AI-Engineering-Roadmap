@@ -62,10 +62,10 @@ In finite precision, $`e^{1000}`$ overflows in ordinary float64. Subtract $`m=\m
 
 ```math
 p_i=\frac{e^{z_i-m}}{\sum_j e^{z_j-m}},\qquad
-\operatorname{LSE}(z)=m+\ln\sum_j e^{z_j-m}.
+\mathrm{LSE}(z)=m+\ln\sum_j e^{z_j-m}.
 ```
 
-LSE is log-sum-exp. The log probability is $`\ln p_i=z_i-\operatorname{LSE}(z)`$, so it can be computed without first creating possibly underflowed probabilities.
+LSE is log-sum-exp. The log probability is $`\ln p_i=z_i-\mathrm{LSE}(z)`$, so it can be computed without first creating possibly underflowed probabilities.
 
 For [1000,1000,999], shift to [0,0,-1]:
 
@@ -83,14 +83,14 @@ Let y be the correct next-token ID, and q a one-hot target distribution. Cross-e
 ```math
 \begin{aligned}
 L&=-\sum_i q_i\ln p_i=-\ln p_y\\
-&=\operatorname{LSE}(z)-z_y.
+&=\mathrm{LSE}(z)-z_y.
 \end{aligned}
 ```
 
 For target third token in the previous example, L=1+ln(2+exp(-1))≈1.861995. Differentiate LSE:
 
 ```math
-\frac{\partial\operatorname{LSE}(z)}{\partial z_i}=\frac{e^{z_i}}{\sum_j e^{z_j}}=p_i.
+\frac{\partial\mathrm{LSE}(z)}{\partial z_i}=\frac{e^{z_i}}{\sum_j e^{z_j}}=p_i.
 ```
 
 Thus
@@ -103,7 +103,7 @@ The derivative vector is approximately [0.422319,0.422319,-0.844638]. Gradient d
 
 ## Part 4 — Generation policies and temperature
 
-A language model defines a distribution; the decoder chooses a token. Greedy decoding selects $`\operatorname{arg\,max}_i z_i`$, so it is deterministic for fixed logits and a fixed tie rule. Categorical sampling draws from the probabilities. Even with an identical prompt, independent random draws may yield different continuations.
+A language model defines a distribution; the decoder chooses a token. Greedy decoding selects $`\mathrm{arg\,max}_i z_i`$, so it is deterministic for fixed logits and a fixed tie rule. Categorical sampling draws from the probabilities. Even with an identical prompt, independent random draws may yield different continuations.
 
 Temperature $`\tau>0`$ divides logits before normalization:
 

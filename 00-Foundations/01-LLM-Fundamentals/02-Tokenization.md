@@ -79,7 +79,7 @@ C(a,b)=\sum_{n=1}^{N}\sum_{i=1}^{T_n-1}\mathbf{1}\!\left[s_i^{(n)}=a,\ s_{i+1}^{
 The indicator is 1 when the condition holds and 0 otherwise. Each iteration selects a highest-count pair, breaking ties deterministically:
 
 ```math
-(a^*,b^*)\in\operatorname*{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
+(a^*,b^*)\in\mathrm{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
 ```
 
 Stop when no adjacent pair remains. After $`M`$ successful merges, the byte-level BPE vocabulary size (excluding special tokens) is:
@@ -97,7 +97,7 @@ The initial counts for two copies of abab are:
 A unigram model assigns probability $`p(u)`$ to each piece $`u`$. Let $`\mathcal S(x)`$ be the valid segmentations of text $`x`$. The highest-product segmentation also minimizes the sum of negative log probabilities:
 
 ```math
-\begin{aligned}s^*&=\operatorname*{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\operatorname*{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
+\begin{aligned}s^*&=\mathrm{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\mathrm{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
 ```
 
 

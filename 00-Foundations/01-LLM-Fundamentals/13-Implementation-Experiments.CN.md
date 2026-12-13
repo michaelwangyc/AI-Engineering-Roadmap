@@ -83,9 +83,9 @@ X=E[I]\in\mathbb{R}^{B\times T\times d}.
 实现第 07 课的两条残差分支。增加零输出分支的恒等测试、输出形状与因果独立性测试。门控 FFN 中间宽度为 m，Gate/Up 升至 m，Down 返回 d。
 
 ```math
-X_1=X+\operatorname{Attn}(\operatorname{RMSNorm}(X)),
+X_1=X+\mathrm{Attn}(\mathrm{RMSNorm}(X)),
 \qquad
-X_2=X_1+\operatorname{FFN}(\operatorname{RMSNorm}(X_1)).
+X_2=X_1+\mathrm{FFN}(\mathrm{RMSNorm}(X_1)).
 ```
 
 用 nn.ModuleList 堆叠两个 Block，添加最终 RMSNorm 和 LM Head。输出与输入嵌入共享同一个参数对象，检查词表输出形状。这些步骤对应 fundamentals.py 的 Attention、Block、TinyLM。将它们作为对照实现，而不是自己实现正确的证明。

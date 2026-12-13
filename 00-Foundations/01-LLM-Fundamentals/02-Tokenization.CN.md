@@ -79,7 +79,7 @@ C(a,b)=\sum_{n=1}^{N}\sum_{i=1}^{T_n-1}\mathbf{1}\!\left[s_i^{(n)}=a,\ s_{i+1}^{
 指示函数在条件成立时为 1，否则为 0。每轮选择频数最高的符号对，平局按固定规则处理：
 
 ```math
-(a^*,b^*)\in\operatorname*{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
+(a^*,b^*)\in\mathrm{arg\,max}_{(a,b):\,C(a,b)>0} C(a,b)
 ```
 
 没有相邻对时停止。成功合并 $`M`$ 次后，字节级 BPE 的词表大小（不计特殊 token）为：
@@ -97,7 +97,7 @@ C(a,b)=\sum_{n=1}^{N}\sum_{i=1}^{T_n-1}\mathbf{1}\!\left[s_i^{(n)}=a,\ s_{i+1}^{
 Unigram 模型则给每个片段 $`u`$ 分配概率 $`p(u)`$。令 $`\mathcal S(x)`$ 为文本 $`x`$ 的有效切分集合，选择使概率乘积最大（等价于负对数和最小）的切分：
 
 ```math
-\begin{aligned}s^*&=\operatorname*{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\operatorname*{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
+\begin{aligned}s^*&=\mathrm{arg\,max}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}\prod_{i=1}^{k}p(u_i)\\&=\mathrm{arg\,min}_{s=(u_1,\ldots,u_k)\in\mathcal S(x)}-\sum_{i=1}^{k}\ln p(u_i).\end{aligned}
 ```
 
 

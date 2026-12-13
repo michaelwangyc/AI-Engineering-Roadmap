@@ -29,11 +29,11 @@
 
 ```math
 \begin{aligned}
-U&=\operatorname{Norm}_1(X),\\
-A&=\operatorname{CausalMHA}(U),\\
+U&=\mathrm{Norm}_1(X),\\
+A&=\mathrm{CausalMHA}(U),\\
 Y&=X+A,\\
-V&=\operatorname{Norm}_2(Y),\\
-F&=\operatorname{FFN}(V),\\
+V&=\mathrm{Norm}_2(Y),\\
+F&=\mathrm{FFN}(V),\\
 Z&=Y+F.
 \end{aligned}
 ```
@@ -65,28 +65,28 @@ flowchart TD
 \begin{aligned}
 \mu&=\frac1d\sum_{i=1}^d x_i,\\
 \sigma^2&=\frac1d\sum_{i=1}^d(x_i-\mu)^2,\\
-\operatorname{LN}(x)_i&=\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\varepsilon}}+\beta_i.
+\mathrm{LN}(x)_i&=\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\varepsilon}}+\beta_i.
 \end{aligned}
 ```
 
 Gamma、Beta 是逐特征可训练缩放和平移参数；Epsilon 防止除零。取 x=[3,4]，gamma=[1,1]、beta=[0,0]，教学例子中暂忽略 epsilon：
 
 ```math
-\mu=3.5,\quad \sigma^2=0.25,\quad \operatorname{LN}(x)=[-1,1].
+\mu=3.5,\quad \sigma^2=0.25,\quad \mathrm{LN}(x)=[-1,1].
 ```
 
 均方根归一化（Root Mean Square Normalization，RMSNorm）使用不去均值的均方根：
 
 ```math
 r(x)=\sqrt{\frac1d\sum_{i=1}^d x_i^2+\varepsilon},\qquad
-\operatorname{RMSNorm}(x)_i=\gamma_i\frac{x_i}{r(x)}.
+\mathrm{RMSNorm}(x)_i=\gamma_i\frac{x_i}{r(x)}.
 ```
 
 相同输入的结果为：
 
 ```math
 r(x)=\sqrt{\frac{9+16}{2}}=\sqrt{12.5},\quad
-\operatorname{RMSNorm}(x)\approx[0.848528,1.131371].
+\mathrm{RMSNorm}(x)\approx[0.848528,1.131371].
 ```
 
 RMSNorm 不减均值。两种方法均使用每个 token 自身的特征，而不是批次统计量。缩放参数为一且 epsilon 可忽略时，RMSNorm 输出的均方为一，但均值不一定为零。接近零的激活需要注意 epsilon 与数据类型；实现通常用更高精度累计统计量。归一化本身并不能保证训练稳定。
@@ -105,13 +105,13 @@ RMSNorm 不减均值。两种方法均使用每个 token 自身的特征，而�
 前置归一化（Pre-Norm）将归一化放在残差分支内部：
 
 ```math
-y=x+F(\operatorname{Norm}(x)).
+y=x+F(\mathrm{Norm}(x)).
 ```
 
 后置归一化（Post-Norm）在残差相加后进行归一化：
 
 ```math
-y=\operatorname{Norm}(x+F(x)).
+y=\mathrm{Norm}(x+F(x)).
 ```
 
 Pre-Norm 的残差梯度包含归一化外部的单位矩阵项；Post-Norm 的归一化雅可比会乘上残差的导数。两者的差别会影响深层网络优化。原始 Transformer 使用 Post-Norm，许多现代 Decoder-only LLM 使用 Pre-Norm 加最终归一化。不能随意更改训练好模型的归一化位置并期望输出不变。
@@ -121,7 +121,7 @@ Pre-Norm 的残差梯度包含归一化外部的单位矩阵项；Post-Norm 的�
 使用行向量记法，标准 FFN 将宽度 d 扩展为 m 再缩回 d：
 
 ```math
-\operatorname{FFN}(x)=\phi(xW_{\mathrm{up}}+b_{\mathrm{up}})W_{\mathrm{down}}+b_{\mathrm{down}},
+\mathrm{FFN}(x)=\phi(xW_{\mathrm{up}}+b_{\mathrm{up}})W_{\mathrm{down}}+b_{\mathrm{down}},
 ```
 
 $`W_{\mathrm{up}}`$ 形状为 $`[d,m]`$，$`W_{\mathrm{down}}`$ 为 $`[m,d]`$，激活函数可以是 ReLU 或 GELU。许多现代 LLM 使用三个投影构成的门控变体 SwiGLU：
@@ -129,8 +129,8 @@ $`W_{\mathrm{up}}`$ 形状为 $`[d,m]`$，$`W_{\mathrm{down}}`$ 为 $`[m,d]`$，
 ```math
 \begin{aligned}
 g&=xW_g,\qquad u=xW_u,\\
-\operatorname{SiLU}(g)&=g\odot\sigma(g),\qquad \sigma(a)=\frac{1}{1+e^{-a}},\\
-\operatorname{SwiGLU}(x)&=(\operatorname{SiLU}(g)\odot u)W_d.
+\mathrm{SiLU}(g)&=g\odot\sigma(g),\qquad \sigma(a)=\frac{1}{1+e^{-a}},\\
+\mathrm{SwiGLU}(x)&=(\mathrm{SiLU}(g)\odot u)W_d.
 \end{aligned}
 ```
 
@@ -145,7 +145,7 @@ Gate、Up 投影形状均为 $`[d,m]`$，Down 为 $`[m,d]`$。逐元素乘积允
 第一步：归一化输入。
 
 ```math
-X=[3,4],\qquad U=\operatorname{RMSNorm}(X)\approx[0.848528,1.131371].
+X=[3,4],\qquad U=\mathrm{RMSNorm}(X)\approx[0.848528,1.131371].
 ```
 
 第二步：因果注意力中 $`Q=K=V=U`$，只有一个键。注意力权重为一，输出投影为单位矩阵，所以 $`A=U`$。加上残差：
@@ -157,10 +157,10 @@ Y=X+U\approx[3.848528,5.131371].
 第三步：Y 是 X 的正比例缩放，在忽略 epsilon 的教学设定下 RMSNorm 再次得到相同向量。
 
 ```math
-V=\operatorname{RMSNorm}(Y)\approx[0.848528,1.131371].
+V=\mathrm{RMSNorm}(Y)\approx[0.848528,1.131371].
 ```
 
-第四步：Gate、Up、Down 投影为单位矩阵，FFN 第 i 项等于 $`\operatorname{SiLU}(V_i)V_i`$。
+第四步：Gate、Up、Down 投影为单位矩阵，FFN 第 i 项等于 $`\mathrm{SiLU}(V_i)V_i`$。
 
 ```math
 F_i=\frac{V_i^2}{1+e^{-V_i}},\qquad F\approx[0.504186,0.967797].

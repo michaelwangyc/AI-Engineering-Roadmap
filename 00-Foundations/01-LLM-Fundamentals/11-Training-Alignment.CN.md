@@ -43,7 +43,7 @@ L(\theta)=-\frac{1}{N}\sum_{t\in S}\ln p_\theta(x_{t+1}\mid x_{\le t}).
 \begin{aligned}
 L&=-\frac{\ln0.5+\ln0.25+\ln0.8}{3}\\
 &=\frac{\ln 10}{3}\approx0.767528,\\
-\operatorname{PPL}&=e^L\approx2.154435.
+\mathrm{PPL}&=e^L\approx2.154435.
 \end{aligned}
 ```
 
@@ -118,7 +118,7 @@ KL 正则约束策略不要过度偏离参考，beta 控制权衡，却不能保
 最大化的裁剪代理目标为：
 
 ```math
-L_{\mathrm{clip}}=\mathbb{E}\!\left[\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
+L_{\mathrm{clip}}=\mathbb{E}\!\left[\min\big(\rho A,\mathrm{clip}(\rho,1-\epsilon,1+\epsilon)A\big)\right].
 ```
 
 若 A=1、rho=1.4、epsilon=.2，未裁剪项为 1.4，裁剪项为 1.2，最小值为 1.2。负优势的裁剪行为不同；该目标不是每次参数更新或 KL 散度的硬约束。实际 RLHF 还需优势估计、奖励处理、采样，通常还需要价值模型。本 AI Engineer 课程不要求实现分布式 PPO。
@@ -134,7 +134,7 @@ m=\ln\frac{\pi_\theta(y^+|x)}{\pi_\theta(y^-|x)}
 
 ```math
 L_{\mathrm{DPO}}=-\ln\sigma(\beta m)
-=\operatorname{softplus}(-\beta m).
+=\mathrm{softplus}(-\beta m).
 ```
 
 若策略差为 2、参考差为 1、$`\beta=0.5`$，则 margin 为 1，损失约 .474077。零 margin 的损失为 $`\ln2`$。导数：

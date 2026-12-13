@@ -101,7 +101,7 @@ Load imbalance occurs when many tokens select the same expert. Some training met
 Quantization represents numerical values with lower precision. For a simple symmetric integer quantizer, choose a positive scale s, round x/s, clip to the supported integer range, and approximately reconstruct x:
 
 ```math
-q=\operatorname{clip}(\operatorname{round}(x/s),q_{\min},q_{\max}),\qquad \hat x=sq.
+q=\mathrm{clip}(\mathrm{round}(x/s),q_{\min},q_{\max}),\qquad \hat x=sq.
 ```
 
 For s=0.1 and x=0.34, q=3 and reconstructed x=0.3. Error is -0.04. Actual weight quantization often uses groups, scales and sometimes zero points, with kernels that dequantize or compute directly. A 6-billion-parameter FP16 weight payload is 12 GB; an ideal packed four-bit payload is 3 GB before scales, metadata and unquantized layers. Lower precision is not automatically faster: hardware support and memory bandwidth matter. KV-cache precision is a separate choice.

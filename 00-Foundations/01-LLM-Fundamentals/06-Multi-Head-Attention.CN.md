@@ -43,13 +43,13 @@ Q=XW_Q,\quad K=XW_K,\quad V=XW_V,\qquad W_Q,W_K,W_V\in\mathbb{R}^{d\times d}.
 每个头 h 独立计算：
 
 ```math
-O_h=\operatorname{softmax}\left(\frac{Q_hK_h^\top}{\sqrt{d_h}}+M\right)V_h.
+O_h=\mathrm{softmax}\left(\frac{Q_hK_h^\top}{\sqrt{d_h}}+M\right)V_h.
 ```
 
 这里 K 的转置指最后两个轴。每头输出 [B,T,64]，注意力分数整体形状为 [B,12,T,T]。将各头输出沿通道维拼接，再执行输出投影（output projection）：
 
 ```math
-Y=\operatorname{Concat}(O_1,\ldots,O_H)W_O,\qquad W_O\in\mathbb{R}^{d\times d}.
+Y=\mathrm{Concat}(O_1,\ldots,O_H)W_O,\qquad W_O\in\mathbb{R}^{d\times d}.
 ```
 
 实际操作需要把 $`[B,H,T,d_h]`$ 转回 $`[B,T,H,d_h]`$，再 reshape 为 $`[B,T,d]`$。如果直接 reshape 头在前的张量，可能在形状正确的情况下混淆不同位置。输出投影融合各头特征并恢复残差流宽度。
@@ -89,7 +89,7 @@ O_1=\begin{bmatrix}2\\1\end{bmatrix},\quad O_2\approx\begin{bmatrix}0\\2.924234\
 设 $`H_q`$ 个查询头、$`H_{kv}`$ 个 KV 头，$`d_h=d/H_q`$，且 $`H_q`$ 必须能被 $`H_{kv}`$ 整除（即 $`H_q\bmod H_{kv}=0`$）。MHA 中 $`H_{kv}=H_q`$；多查询注意力（Multi-Query Attention，MQA）使用一个 KV 头；分组查询注意力（Grouped-Query Attention，GQA）让一组查询头共用一个 KV 头。查询头编号从 0 开始：
 
 ```math
-g=\frac{H_q}{H_{kv}},\qquad \operatorname{kv}(h)=\left\lfloor\frac{h}{g}\right\rfloor.
+g=\frac{H_q}{H_{kv}},\qquad \mathrm{kv}(h)=\left\lfloor\frac{h}{g}\right\rfloor.
 ```
 
 若 $`H_q=4`$、$`H_{kv}=2`$，查询头 0、1 使用 KV 头 0，查询头 2、3 使用 KV 头 1。每个查询头仍拥有独立的 Q 和注意力分布。分数行数不会随 KV Cache 等比例减少。

@@ -83,9 +83,9 @@ Extend to multiple heads and GQA. For width $`d=32`$, four query heads and two K
 Implement the two residual branches from Lesson 07. Add a zero-output-branch identity test, verify output shape and test causal independence. For a gated FFN of intermediate width m, the gate and up projections expand to m and the down projection returns to d.
 
 ```math
-X_1=X+\operatorname{Attn}(\operatorname{RMSNorm}(X)),
+X_1=X+\mathrm{Attn}(\mathrm{RMSNorm}(X)),
 \qquad
-X_2=X_1+\operatorname{FFN}(\operatorname{RMSNorm}(X_1)).
+X_2=X_1+\mathrm{FFN}(\mathrm{RMSNorm}(X_1)).
 ```
 
 Stack two blocks with nn.ModuleList, final RMSNorm and LM head. Tie the output weight to the embedding weight (one parameter object) and check the output vocabulary shape. These steps map to Attention, Block and TinyLM in fundamentals.py. Use them as comparison implementations, not as proof your own implementation is correct.

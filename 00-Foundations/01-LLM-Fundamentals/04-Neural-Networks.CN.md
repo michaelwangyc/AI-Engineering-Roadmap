@@ -24,11 +24,11 @@
 
 ### 2. 为什么必须有非线性？
 
-设 $`f(x)=xW_1+b_1`$，再接 $`g(y)=yW_2+b_2`$。代入得 $`g(f(x))=x(W_1W_2)+(b_1W_2+b_2)`$，仍是一个仿射变换（affine transformation）。堆叠线性层本身无法突破这一限制，非线性激活函数打破了这种等价性。$`\operatorname{ReLU}(z)=\max(0,z)`$，$`\sigma(z)=\frac{1}{1+e^{-z}}`$，$`\operatorname{SiLU}(z)=z\sigma(z)`$，$`\operatorname{GELU}(z)=z\Phi(z)`$，其中 Φ 是标准正态分布累积分布函数。ReLU 在负半轴梯度为零且有尖点；sigmoid 在绝对值很大时饱和；SiLU 和 GELU 更平滑，现代网络常用。当 $`z=-1`$ 时，ReLU=0、sigmoid≈.269、SiLU≈−.269。它们不能随意互换，否则模型函数和检查点兼容性会改变。
+设 $`f(x)=xW_1+b_1`$，再接 $`g(y)=yW_2+b_2`$。代入得 $`g(f(x))=x(W_1W_2)+(b_1W_2+b_2)`$，仍是一个仿射变换（affine transformation）。堆叠线性层本身无法突破这一限制，非线性激活函数打破了这种等价性。$`\mathrm{ReLU}(z)=\max(0,z)`$，$`\sigma(z)=\frac{1}{1+e^{-z}}`$，$`\mathrm{SiLU}(z)=z\sigma(z)`$，$`\mathrm{GELU}(z)=z\Phi(z)`$，其中 Φ 是标准正态分布累积分布函数。ReLU 在负半轴梯度为零且有尖点；sigmoid 在绝对值很大时饱和；SiLU 和 GELU 更平滑，现代网络常用。当 $`z=-1`$ 时，ReLU=0、sigmoid≈.269、SiLU≈−.269。它们不能随意互换，否则模型函数和检查点兼容性会改变。
 
 ### 3. 完整前向传播（Forward Propagation）
 
-设 x=[2,−1]、$`W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix}`$、$`b_1=[-1,0]`$、$`W_2=\begin{bmatrix}3\\2\end{bmatrix}`$。首先 $`z=xW_1+b_1=[1,-1]`$，然后 $`h=\operatorname{ReLU}(z)=[1,0]`$，最终 $`y=hW_2=3`$。假设目标 $`t=1`$，损失 $`L=\frac{1}{2}(y-t)^2=2`$。损失函数（loss function）将预测误差量化为一个标量。语言模型通常使用目标 token ID 和交叉熵，而非这里的回归损失，但链式法则一样适用。
+设 x=[2,−1]、$`W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix}`$、$`b_1=[-1,0]`$、$`W_2=\begin{bmatrix}3\\2\end{bmatrix}`$。首先 $`z=xW_1+b_1=[1,-1]`$，然后 $`h=\mathrm{ReLU}(z)=[1,0]`$，最终 $`y=hW_2=3`$。假设目标 $`t=1`$，损失 $`L=\frac{1}{2}(y-t)^2=2`$。损失函数（loss function）将预测误差量化为一个标量。语言模型通常使用目标 token ID 和交叉熵，而非这里的回归损失，但链式法则一样适用。
 
 ### 4. 手算反向传播（Backpropagation）
 
@@ -82,7 +82,7 @@ b&\in\mathbb{R}^{1\times m},\quad Z\in\mathbb{R}^{T\times m}.
 
 
 ```math
-\begin{aligned}\operatorname{ReLU}(z)&=\max(0,z),\\\sigma(z)&=\frac{1}{1+e^{-z}},\\\operatorname{SiLU}(z)&=z\sigma(z),\\\operatorname{GELU}(z)&=z\Phi(z).\end{aligned}
+\begin{aligned}\mathrm{ReLU}(z)&=\max(0,z),\\\sigma(z)&=\frac{1}{1+e^{-z}},\\\mathrm{SiLU}(z)&=z\sigma(z),\\\mathrm{GELU}(z)&=z\Phi(z).\end{aligned}
 ```
 
 其中 $`\Phi`$ 是标准正态分布的累积分布函数。下面完整推导正文中的两层网络。
@@ -94,7 +94,7 @@ x=\begin{bmatrix}2&-1\end{bmatrix},\quad W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix
 
 
 ```math
-\begin{aligned}z&=xW_1+b_1=[1,-1],\\h&=\operatorname{ReLU}(z)=[1,0],\\y&=hW_2=3,\\L&=\tfrac{1}{2}(y-t)^2=\tfrac{1}{2}(3-1)^2=2.\end{aligned}
+\begin{aligned}z&=xW_1+b_1=[1,-1],\\h&=\mathrm{ReLU}(z)=[1,0],\\y&=hW_2=3,\\L&=\tfrac{1}{2}(y-t)^2=\tfrac{1}{2}(3-1)^2=2.\end{aligned}
 ```
 
 反向传播按链式法则逐层进行，目标 $`t=1`$：
@@ -124,7 +124,7 @@ x=\begin{bmatrix}2&-1\end{bmatrix},\quad W_1=\begin{bmatrix}1&0\\0&1\end{bmatrix
 Transformer 的逐位置 FFN 形状与参数量（省略偏置）：
 
 ```math
-\underbrace{X}_{B\times T\times d}\ \longrightarrow\ \underbrace{A}_{B\times T\times m}\ \longrightarrow\ \operatorname{ReLU}(A)\ \longrightarrow\ \underbrace{Y}_{B\times T\times d}
+\underbrace{X}_{B\times T\times d}\ \longrightarrow\ \underbrace{A}_{B\times T\times m}\ \longrightarrow\ \mathrm{ReLU}(A)\ \longrightarrow\ \underbrace{Y}_{B\times T\times d}
 ```
 
 

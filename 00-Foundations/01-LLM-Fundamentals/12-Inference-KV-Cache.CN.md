@@ -49,7 +49,7 @@ K_{\mathrm{all}}=[K_{\mathrm{old}};k_{\mathrm{new}}],
 新查询对允许的键执行注意力：
 
 ```math
-o_{\mathrm{new}}=\operatorname{softmax}\left(
+o_{\mathrm{new}}=\mathrm{softmax}\left(
 \frac{q_{\mathrm{new}}K_{\mathrm{all}}^\top}{\sqrt{d_h}}\right)V_{\mathrm{all}}.
 ```
 
