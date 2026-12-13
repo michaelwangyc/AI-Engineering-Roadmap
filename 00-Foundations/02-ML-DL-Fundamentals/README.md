@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.md)
 
+Follow the training pipeline from uncertainty and finite precision through objectives, optimization and held-out evaluation. Use the integrated training lab to compare gradient descent with an independently fitted least-squares solution.
+
 1. [Linear Algebra for AI](01-Linear-Algebra.md)
 2. [Probability and Statistics](02-Probability-and-Statistics.md)
 3. [Numerical Computing](03-Numerical-Computing.md)

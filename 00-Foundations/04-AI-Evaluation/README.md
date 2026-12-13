@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.md)
 
+Define the deployment population before choosing a metric. Keep comparison units paired through scoring, uncertainty estimation and release review. Reproduce the paired resampling experiment before reading the interview answers.
+
 1. [Evaluation Fundamentals](01-Evaluation-Fundamentals.md)
 2. [Dataset Design and Data Splitting](02-Dataset-Design-and-Data-Splitting.md)
 3. [Classification and Regression Metrics](03-Classification-and-Regression-Metrics.md)

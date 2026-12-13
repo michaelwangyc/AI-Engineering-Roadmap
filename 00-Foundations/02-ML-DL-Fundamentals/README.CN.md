@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.CN.md)
 
+从不确定性与有限精度出发，沿训练流程学习目标函数、优化和留出评估。综合实验将梯度下降结果与独立求得的最小二乘解对照。
+
 1. [AI 线性代数](01-Linear-Algebra.CN.md)
 2. [概率与统计](02-Probability-and-Statistics.CN.md)
 3. [数值计算](03-Numerical-Computing.CN.md)

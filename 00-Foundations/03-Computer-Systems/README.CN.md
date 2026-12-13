@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.CN.md)
 
+沿工作负载追踪 CPU 指令、内存、操作系统调度和分布式服务。先推导界限，再进行测量。最终实验将资源解析模型与真实 CPU 内存遍历实验相联系。
+
 1. [计算机体系结构](01-Computer-Architecture.CN.md)
 2. [CPU 与指令执行](02-CPU-and-Instruction-Execution.CN.md)
 3. [存储层次](03-Memory-Hierarchy.CN.md)

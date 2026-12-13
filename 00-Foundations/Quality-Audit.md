@@ -20,3 +20,13 @@ The measured F03 traversal used an arm64 CPU and a 2048×2048 float64 array. Row
 ## 中文复现说明
 
 在各章目录分别运行测试。F01 需要安装本章依赖；F02 最小二乘与 F03 实机遍历需要 NumPy，其余新增参考计算使用 Python 标准库。四章共 104 项测试通过。F03 的真实 CPU 测量包含 Python 循环及 NumPy 归约开销，其余排队、网络和带宽算例均为给定条件下的解析结果。F04 使用合成任务隔离评价方法的影响。教材验证与学习者掌握程度分别评价。
+
+## Release verification
+
+The 43 F02–F04 lessons on GitHub at curriculum revision `13650957dab6925ac74fffdd24edd158c2899781` were opened in Chrome in both languages. All 86 pages produced their expected display MathML, totaling 172 rendered equations, with no reported math error elements. All 84 runnable Python snippets in the 42 new English lessons executed. Their corresponding Chinese code blocks and equations matched. F02's existing first lesson was included in the parity and rendering checks. The F01 rendering and fragment checks are recorded separately above.
+
+The F02 training experiment matched a training-only NumPy least-squares fit at learning rate 0.1; held-out mean squared error was 0.0075412896. With rate 3.0 the same 400 updates diverged to held-out error 2.2589512e+241. In F04's synthetic paired study, 16 repairs and eight regressions across 40 group observations yielded a 0.200 mean improvement. The 5000-resample percentile interval was [−0.025, 0.425]. This interval illustrates uncertainty under the stated sampling assumptions.
+
+完成 Foundation 后，进入 I01 前可使用 F03 的工作量、带宽与内存层次模型独立分析一次性能测量，并用 F04 的配对实验方法判断变化是否超出样本波动。这里的教材交付记录不包含学习者个人评估。
+
+The publication check resolved 1,381 internal Markdown references under the Foundation directories, including relative targets and fragments. The 68 distinct external primary-reading and documentation URLs were checked by HTTP. Four publisher links were replaced by accessible technical reports, university-hosted papers or official documentation. A timed-out university mirror was replaced by a verified HTTP 200 copy of Gifford's paper. HTTP availability was checked at release time.

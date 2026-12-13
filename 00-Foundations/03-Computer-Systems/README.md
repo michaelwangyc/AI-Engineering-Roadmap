@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.md)
 
+Trace a workload from CPU instructions through memory, operating-system scheduling and distributed services. Calculate bounds before measuring them. The final lab contrasts an analytical resource model with a real CPU memory-traversal experiment.
+
 1. [Computer Architecture](01-Computer-Architecture.md)
 2. [CPU and Instruction Execution](02-CPU-and-Instruction-Execution.md)
 3. [Memory Hierarchy](03-Memory-Hierarchy.md)

@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../../ROADMAP.CN.md)
 
+先定义部署总体，再选择指标。在计分、不确定性估计和发布复核中维持配对单位。阅读面试答案前，独立复现配对重采样实验。
+
 1. [评估基础](01-Evaluation-Fundamentals.CN.md)
 2. [数据集设计与划分](02-Dataset-Design-and-Data-Splitting.CN.md)
 3. [分类与回归指标](03-Classification-and-Regression-Metrics.CN.md)

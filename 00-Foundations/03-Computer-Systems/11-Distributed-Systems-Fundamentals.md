@@ -58,4 +58,4 @@ Does an overlapping quorum alone prove linearizability?
 
 [Answer and engineering trade-off](Interview-Answers.md#lesson-11)
 
-[Primary reading](https://www.cs.sfu.ca/~vaughan/teaching/401/papers/gifford79.pdf)
+[Primary reading](https://www.cs.swarthmore.edu/~newhall/readings/gifford79.pdf)
