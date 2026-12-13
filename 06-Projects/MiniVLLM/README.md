@@ -35,3 +35,5 @@ For a local checkpoint, save a dictionary containing `architecture` (TinyLM cons
 Try page size two with a three-token prompt. Trace logical positions 0, 1 and 2 into physical pages and then force an exception before the model returns. Explain which reservations must be released, and why stale payload bytes cannot be read by a newly admitted request before it has written those positions. Use equal model weights and prefixes when comparing engines.
 
 The CPU milestones are implemented and tested. Native GPU paged attention, CUDA Graph replay, online multi-tenant serving and cross-node recovery are extension stages. The local two-process KV handoff is a separate executable experiment in [distributed_lab.py](../../02-AI-Infrastructure/distributed_lab.py). [Measured results](../../02-AI-Infrastructure/Quality-Audit.md)
+
+[One-command hardware validation and Apple GPU results](../../02-AI-Infrastructure/hardware/README.md)

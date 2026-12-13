@@ -35,3 +35,5 @@ assert [len(row.generated) for row in rows] == [5, 2]
 设置页大小二、提示长度三。追踪逻辑位置 0、1、2 对应的物理页，然后在模型返回前注入异常。解释哪些预留页需要归还，以及为何新请求写入相应位置之前无法读取旧载荷。对比两种引擎时要保持权重及前缀一致。
 
 CPU 阶段已实现并测试。原生 GPU 分页注意力、CUDA Graph 回放、在线多租户服务及跨节点恢复属于扩展阶段。本地双进程 KV 交接在[独立通信实验](../../02-AI-Infrastructure/distributed_lab.py)中执行。[实测结果](../../02-AI-Infrastructure/Quality-Audit.md)
+
+[一键硬件验收与 Apple GPU 实测](../../02-AI-Infrastructure/hardware/README.md)

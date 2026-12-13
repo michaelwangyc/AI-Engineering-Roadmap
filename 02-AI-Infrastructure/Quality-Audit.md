@@ -42,3 +42,16 @@ Curriculum and projects were read from a clean GitHub clone at [7138644](https:/
 Chrome opened the 20 English and Chinese lesson pages at that revision. All 40 expected display equations generated MathML without a math-error element. A separate check verified reciprocal language links and identical mathematical and shell examples across languages, resolved 303 local references in the track and project documents, and obtained HTTP 200 for all 23 distinct external reading URLs in that check.
 
 **验收结论。** I01–I10 双语教材、两项综合项目的源码与 CPU 阶段、单机双进程验证、面试参考答案及真实测量记录已发布并复核。以上结论限于列出的环境与实验，GPU 和多节点硬件阶段仍待实机验证。
+
+## Hardware run
+
+**2026-12-13 · Apple M2 Pro, macOS 26.5.1 arm64, FP32.** The host-level probe found an available Metal device via PyTorch MPS. PyTorch reported CUDA build None, zero CUDA devices, Gloo available and NCCL unavailable. Triton, nvcc, nvidia-smi and Slurm were absent. No multi-node NVIDIA allocation was exposed to this run. [Reproduction / 一键脚本及集群参数](hardware/README.md)
+
+| 本次实际运行 | 结果与范围 |
+|---|---|
+| MiniVLLM on Apple GPU | Disabled MPS CPU fallback. Seed 17, two three-token prompts with budgets four and a one-token prompt with budget three. All 11 generated IDs matched full-prefix CPU inference; free-page inventory restored. Paged append logits max absolute error 3.814697265625e−6. Synchronized workload median **20.724 ms** over five runs after two warm-ups. |
+| GPU Kernel Lab numerical targets on Metal | PyTorch MPS 67×35 by 35×53 GEMM vs NumPy tiled reference: max absolute error 3.814697265625e−6. Row softmax and weighted RMSNorm on 67×35: 4.470348358154297e−8 and 4.76837158203125e−7. These are framework-operator comparisons on Apple hardware. |
+| Local distributed rehearsal | Two actual CPU Gloo ranks on one host confirmed 1 MiB AllReduce and 768-byte KV transfer. Worst-rank median collective time **0.820 ms** across five synchronized trials after two warm-ups. Destination append logits matched full-prefix logits. The existing 18-test suite and the existing two-process DDP/checkpoint/collectives experiment also passed. |
+| NVIDIA single GPU / multiple nodes | Unexecuted here: custom CUDA GEMM build/device timing, Triton kernels, synccheck, multi-node NCCL and transport characterization. The script provides strict single-GPU and multi-node targets plus a local target that reports unavailable stages. |
+
+The MPS timing includes host scheduling and device synchronization. The local Gloo measurement is a communication rehearsal on one machine. Neither is used to estimate NVIDIA speedup or network-fabric throughput.

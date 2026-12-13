@@ -26,3 +26,5 @@ ncu --set basic ./gemm
 ## 失败分析
 
 只检查输出边界不能保护最后一个 K 块越界的输入加载。反之，若让无效输出线程过早返回，会破坏线程块同步。更改后应分别检验数值与同步。softmax 在指数前补零会改变归一化质量；RMSNorm 的分母应是真实宽度。CPU 基线已执行，CUDA 编译、设备执行、Triton 一致性及 GPU 计时属于硬件阶段。
+
+[一键硬件验收与 Apple GPU 实测](../../02-AI-Infrastructure/hardware/README.md)

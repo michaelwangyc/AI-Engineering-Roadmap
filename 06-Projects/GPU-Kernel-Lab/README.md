@@ -26,3 +26,5 @@ On an environment with a compatible CUDA PyTorch and Triton installation, run `p
 ## Failure analysis
 
 An output-only bounds check does not protect out-of-range input loads on the last K tile. Conversely, returning inactive output threads early can break collective block synchronization. After any change, inspect numerical output and synchronization independently. For softmax, zero padding before the exponential changes the normalization mass. For RMSNorm the reduction denominator is the true width. CPU references were executed; CUDA compilation, device execution, Triton parity and GPU timings require the hardware stage.
+
+[One-command hardware validation and Apple GPU results](../../02-AI-Infrastructure/hardware/README.md)

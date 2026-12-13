@@ -1,4 +1,4 @@
-"""CPU decoder with fixed-size KV pages and continuous admission. Run from any cwd."""
+"""PyTorch decoder with fixed-size KV pages and continuous admission. Run from any cwd."""
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,7 +45,7 @@ class Pages:
             pair = []
             for kind in range(2):
                 # Advanced indexing gathers [batch,pages,heads,size,width].
-                pieces = self.data[kind, layer][torch.tensor(tables)]
+                pieces = self.data[kind, layer][torch.tensor(tables, device=self.data.device)]
                 packed = pieces.transpose(1, 2).flatten(2, 3)
                 pair.append(packed[:, :, :length])
             layers.append(tuple(pair))
@@ -107,7 +107,7 @@ class Engine:
                     groups[seq.length,len(inputs)].append((seq,inputs))
                 for (offset,width), group in groups.items():
                     batch = [seq for seq,_ in group]
-                    ids = torch.tensor([tokens for _,tokens in group])
+                    ids = torch.tensor([tokens for _,tokens in group], device=self.pool.data.device)
                     logits,state = self.model(ids,self.pool.gather(batch) if offset else None)
                     for row,seq in enumerate(batch):
                         self.pool.store(seq.pages,offset,state,row)
