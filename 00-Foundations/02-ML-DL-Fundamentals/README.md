@@ -2,7 +2,7 @@
 
 Planned syllabus · 待建设课程
 
-1. Linear Algebra for AI
+1. [Linear Algebra for AI](01-Linear-Algebra.md) · [中文](01-Linear-Algebra.CN.md)
 2. Probability & Statistics
 3. Numerical Computing
 4. Machine Learning Fundamentals

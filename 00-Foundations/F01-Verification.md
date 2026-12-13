@@ -1,0 +1,5 @@
+# F01 verification record
+
+Reviewed GitHub revision b7dd29b9d4e17f3d8095f941d3aaabaddd53b067 in headless Chrome after replacing a named-operator macro rejected by GitHub. All 865 inline and display math elements across 28 lesson pages produced MathML without an error element. The 139 distinct display blocks match across languages. Lesson 14 has no fenced display formulas. The file-target check resolved 380 relative references. All 35 distinct external references returned HTTP 200. Fragment accuracy and a complete independent numerical derivation audit remain open.
+
+The chapter's 14 tests passed in 0.515 seconds. The CPU replay on Darwin arm64 with PyTorch 2.15.0 and NumPy 2.2.6 measured 30.55 ms median prefix recomputation versus 16.27 ms cached for two KV heads, 24,576 bytes of cached tensors and maximum absolute logit difference 0.00000763. The repeated training sequence loss moved from 38.7890 to 0.0001. See [the experiment](01-LLM-Fundamentals/experiments.py) for sizes, seed, warm-up and repetitions.
