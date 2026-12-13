@@ -1,8 +1,14 @@
-# AI-Engineering-Roadmap
-A comprehensive learning roadmap and hands-on engineering repository covering AI Agent Development, Machine Learning Engineering (MLE), and AI Infrastructure, with core concepts, technical implementations, system design, experiments, and interview preparation.
+# AI Engineering Roadmap V3.0
 
-## Start learning
+[English](README.md) · [简体中文](README.CN.md)
 
-- [AI Engineer roadmap](ROADMAP.md)
-- [LLM Fundamentals chapter](01-AI-Engineering/01-LLM-Fundamentals/README.md) · [简体中文](01-AI-Engineering/01-LLM-Fundamentals/README.CN.md)
-- [Lesson 01 — Language Modeling & LLM Fundamentals](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.md) · [简体中文](01-AI-Engineering/01-LLM-Fundamentals/01-Language-Modeling.CN.md)
+[Learning roadmap](ROADMAP.md)
+
+- [01-LLM-Fundamentals](00-Foundations/01-LLM-Fundamentals/README.md)
+- [02-ML-DL-Fundamentals](00-Foundations/02-ML-DL-Fundamentals/README.md)
+- [03-Computer-Systems](00-Foundations/03-Computer-Systems/README.md)
+- [04-AI-Evaluation](00-Foundations/04-AI-Evaluation/README.md)
+- [01-AI-Application-Engineering](01-AI-Application-Engineering/README.md)
+- [02-AI-Infrastructure](02-AI-Infrastructure/README.md)
+- [03-AI-Platform-Engineering](03-AI-Platform-Engineering/README.md)
+- [04-Machine-Learning-Engineering](04-Machine-Learning-Engineering/README.md)
