@@ -9,10 +9,10 @@
 - [03-Computer-Systems](00-Foundations/03-Computer-Systems/README.CN.md)
 - [04-AI-Evaluation](00-Foundations/04-AI-Evaluation/README.CN.md)
 - [01-AI-Application-Engineering](01-AI-Application-Engineering/README.CN.md) · [60 节课设计](01-AI-Application-Engineering/Course.CN.md) · [A02.03](01-AI-Application-Engineering/studio/Lesson.CN.md) · [AgentForge](06-Projects/AgentForge/README.CN.md)
-- [02-AI-Infrastructure](02-AI-Infrastructure/README.CN.md) · [51 节课设计](02-AI-Infrastructure/Course.CN.md) · [I01.03](02-AI-Infrastructure/studio/Lesson.CN.md)
+- [02-AI-Infrastructure](02-AI-Infrastructure/README.CN.md) · [Microsoft AI-System](02-AI-Infrastructure/01-Microsoft-AI-System/README.md) · [CMU 11-868](02-AI-Infrastructure/02-CMU-11-868/README.md)
 - [03-AI-Platform-Engineering](03-AI-Platform-Engineering/README.md)
 - [04-Machine-Learning-Engineering](04-Machine-Learning-Engineering/README.md)
 
-Foundation 后按 I01–I10 学习 Infra。实现与硬件验证边界见[Infra 总质量报告](02-AI-Infrastructure/Quality-Audit.md)。
+共同基础完成后，先学习微软 AI-System，再学习 CMU 11-868（Fall 2026），使用两套官方原始课程、实验和项目。
 
 [V2 roadmap](ROADMAP-V2.md)
