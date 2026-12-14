@@ -2,6 +2,12 @@
 
 [English](README.md) · [简体中文](README.CN.md)
 
+**[Course design](Course.md) · [A02.03 worked lesson](studio/Lesson.md)**
+
+60 lessons planned, one worked lesson available. The following readings, labs and audit cover the earlier edition.
+
+## Background reading
+
 Follow one support incident from evidence selection to recovery. Run each lab from the AgentForge directory.
 
 [AgentForge](../06-Projects/AgentForge/README.md) · [Quality / 验收](Quality-Audit.md) · [Interview](Answers.md)

@@ -2,6 +2,12 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../ROADMAP.CN.md)
 
+**[课程设计](Course.CN.md) · [I01.03 样课](studio/Lesson.CN.md)**
+
+共规划 51 节课，目前一节样课可运行。以下为原有背景阅读与实验，原质量报告仅覆盖该版本。
+
+## 背景阅读
+
 从 F03 的 CPU 与内存实测出发，沿同一工作负载学习算术强度、GPU 执行、编译、请求调度、集合通信、训练、分布式推理及容量决策。每章均链接可执行证据与独立面试答案。
 
 1. [面向 AI 的计算机系统](I01-Computer-Systems-for-AI.CN.md)

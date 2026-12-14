@@ -2,6 +2,12 @@
 
 [English](README.md) · [简体中文](README.CN.md)
 
+**[课程设计](Course.CN.md) · [A02.03 样课](studio/Lesson.CN.md)**
+
+共规划 60 节课，目前一节样课可运行。以下为原有背景阅读与实验，原质量报告仅覆盖该版本。
+
+## 背景阅读
+
 跟踪一次运维事件，从选择证据到故障恢复。在 AgentForge 目录运行各实验。
 
 [AgentForge](../06-Projects/AgentForge/README.CN.md) · [Quality / 验收](Quality-Audit.md) · [Interview](Answers.CN.md)

@@ -2,6 +2,12 @@
 
 [English](README.md) · [简体中文](README.CN.md) · [Roadmap](../ROADMAP.md)
 
+**[Course design](Course.md) · [I01.03 worked lesson](studio/Lesson.md)**
+
+51 lessons planned, one worked lesson available. The following readings, labs and audit cover the earlier edition.
+
+## Background reading
+
 Start from the F03 CPU and memory measurements. Follow one workload from arithmetic intensity and GPU execution to compilation, request scheduling, collectives, training, distributed inference and capacity decisions. Each chapter links its executable evidence and an independent interview answer.
 
 1. [Computer Systems for AI](I01-Computer-Systems-for-AI.md)
