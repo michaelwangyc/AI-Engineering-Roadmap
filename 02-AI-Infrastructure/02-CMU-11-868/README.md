@@ -1,11 +1,13 @@
 # CMU 11-868 — Large Language Model Systems (Fall 2026)
 
-Stage 2 — after Microsoft AI-System / 第二阶段：完成微软课程后学习。
+## Study in official order
 
-- [Syllabus / 官方授课顺序与课件](Syllabus.md)
-- [Assignments / 官方编程作业](Assignments.md)
-- [Projects / 官方期末项目](Projects.md)
+- [Syllabus](Syllabus.md) — calendar and official slides / reading links
+- [Lectures](Lectures/README.md) — independent topic-by-topic study notes for every scheduled week and additional topic
+- [Assignments](Assignments.md) — seven official homework links with local study guides
+- [Final project](Projects.md) — requirements and past projects
+- [Resources](Resources.md) — retrieve publicly accessible official course materials for local study
 
-Official sources: [Syllabus](https://llmsystem.github.io/llmsystem2026fall/docs/Syllabus/) · [Homework](https://llmsystem.github.io/llmsystemhomework/) · [Project guidelines](https://llmsystem.github.io/llmsystem2026fall/docs/Projects/) · [Past projects](https://llmsystem.github.io/llmsystem2026fall/past_projects/) · [Course GitHub](https://github.com/llmsystem)
+Original course: [Syllabus](https://llmsystem.github.io/llmsystem2026fall/docs/Syllabus/) · [Assignments](https://llmsystem.github.io/llmsystemhomework/) · [Projects](https://llmsystem.github.io/llmsystem2026fall/docs/Projects/)
 
-All lectures, readings, recitations, homework and project requirements follow the official course. Slides and assignment code remain hosted by their original authors; this public repository does not redistribute unlicensed files. Some slides, readings, compute resources or course services may require access. 
+The official CMU Li Lab site states copyright © 2026. No blanket redistribution permission was verified for official slide decks, homework content, or third-party readings. This public repository includes independent notes and links, not unauthorized copies. The downloader retrieves accessible official resources into an ignored local folder; it does not bypass access restrictions or publish files.

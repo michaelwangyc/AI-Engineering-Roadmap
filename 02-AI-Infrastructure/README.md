@@ -2,9 +2,7 @@
 
 [English](README.md) · [简体中文](README.CN.md)
 
-Study in this order after the shared foundations:
+1. [Microsoft AI-System](01-Microsoft-AI-System/README.md) — full original course through a fixed-version Git submodule (textbook, lecture decks, lab files and assets).
+2. [CMU 11-868 (Fall 2026)](02-CMU-11-868/README.md) — syllabus-aligned study notes, assignment guides, final project, original links and personal-use public-material download script.
 
-1. [Microsoft AI-System](01-Microsoft-AI-System/README.md) — original textbook, lectures and labs.
-2. [CMU 11-868 — LLM Systems (Fall 2026)](02-CMU-11-868/README.md) — original syllabus, assignments and final project.
-
-Both sections are official-source indexes, not a new curriculum. Review shared topics as needed; do not remove any official chapters or assignments. Content and project requirements remain those of the original courses.
+Study in the original course order. Run `git submodule update --init --recursive` after cloning to obtain the complete Microsoft course. CMU original course files are not redistributed without a verified license; use the official sources or the local downloader. No separate custom curriculum is substituted for the originals.
