@@ -8,7 +8,7 @@ Study F01 through F04 in order. The [quality report](00-Foundations/Quality-Audi
 - [02-ML-DL-Fundamentals](00-Foundations/02-ML-DL-Fundamentals/README.md)
 - [03-Computer-Systems](00-Foundations/03-Computer-Systems/README.md)
 - [04-AI-Evaluation](00-Foundations/04-AI-Evaluation/README.md)
-- [01-AI-Application-Engineering](01-AI-Application-Engineering/README.md)
+- [01-AI-Application-Engineering](01-AI-Application-Engineering/README.md) · A01–A13 · [AgentForge](06-Projects/AgentForge/README.md) · [Quality / 验收](01-AI-Application-Engineering/Quality-Audit.md)
 - [02-AI-Infrastructure](02-AI-Infrastructure/README.md)
 - [03-AI-Platform-Engineering](03-AI-Platform-Engineering/README.md)
 - [04-Machine-Learning-Engineering](04-Machine-Learning-Engineering/README.md)
