@@ -6,7 +6,7 @@
 
 [A01-Information-Retrieval](A01-Information-Retrieval.md)
 
-1. Why does a cache dashboard query return a reset procedure? A retrieval system maps a query to ordered evidence. A common word can hide a useful discriminator.
+1. Rare matches narrow the candidate set more. Smoothed information weight rewards them without assigning zero to a universal term.
 
 2. Blue sees d1, d2, d4. For cache dashboard, cache appears twice and dashboard once. Thus d1 gets 1+ln(4/3)=1.28768 and d4 adds 1+ln(2)=1.69315 for 2.98083. Only d4 contains both. The server returns IDs before loading text.
 
@@ -25,7 +25,7 @@
 
 [A02-Advanced-RAG](A02-Advanced-RAG.md)
 
-1. A runbook says reset and the operator says flush. In retrieval-augmented generation (RAG), no prompt can cite an absent document reliably.
+1. Position is comparable even when one source emits distances and another emits logits. Rank fusion sacrifices information about score gaps.
 
 2. For cache flush the lexical list ties d1 and d4 and puts d1 first. The rewritten cache reset favors d1 outright. With k=60, d1 gets 2/61=0.032787 and d4 gets 2/62=0.032258. For flush alone only the rewrite finds d1, worth 1/61. Read its text and return the ID alongside it.
 
@@ -44,7 +44,7 @@
 
 [A03-Context-Engineering](A03-Context-Engineering.md)
 
-1. An answer loses its source when a long history displaces the citation. Context engineering allocates scarce input space while preserving evidence boundaries.
+1. Keep the citation and the smallest passage that supports the claim together. Dropping either destroys traceability.
 
 2. Let W=16, H=4, O=3. Nine slots remain. Each fixture costs four words plus one ID. Packing d1 leaves four slots, so d2 is skipped. Raising W to 17 fits both. Do not truncate the last word if it changes an instruction.
 
@@ -63,7 +63,7 @@
 
 [A04-Multimodal-Applications](A04-Multimodal-Applications.md)
 
-1. A status panel contains a light but no searchable text. A multimodal application needs a reproducible bridge from pixels to evidence.
+1. Permuting the pixels leaves their sum unchanged. Mean pooling therefore cannot identify the location of a bright region.
 
 2. Four 127s sum to 508. The normal label yields no match. Raising each by one gives 512 and produces alert, retrieving d2. The discontinuity is a policy choice. Sweep lighting before trusting this trigger.
 
@@ -82,7 +82,7 @@
 
 [A05-Tool-Calling](A05-Tool-Calling.md)
 
-1. A model proposes a real document ID from another workspace. Tool calling separates a proposed operation from the host decision to execute it.
+1. A schema tests membership in a language of valid objects. Authorization depends on a principal and resource that can change independently of the object.
 
 2. Try four proposals for disk. An empty object fails shape, d3 fails ownership, d4 is visible but outside context and d2 succeeds. With s=3, a=1, e=1, multiply 3/4 by 1/3 by 1 to get 1/4. A schema-only dashboard would show 75%.
 
@@ -101,7 +101,7 @@
 
 [A06-Model-Context-Protocol](A06-Model-Context-Protocol.md)
 
-1. A client discovers tools before the server is ready. Model Context Protocol (MCP) gives the host and a tool server an explicit session lifecycle.
+1. A notification carries no request ID and expects no response. The client advances the lifecycle without creating a pending request.
 
 2. Initialize, list and lookup give q=3. One ready notification gives 4 outbound lines and 3 inbound, 7 total. The subprocess test adds a premature list and a forbidden lookup. Each adds two lines, bringing the total to 11. Reading a reply for the notification would stall.
 
@@ -120,7 +120,7 @@
 
 [A07-Agent-Architecture](A07-Agent-Architecture.md)
 
-1. A fast path misses flush while a slower path resolves it. Agent architecture determines which decisions can change in response to observations.
+1. Rereading checks agreement between emitted text and a visible source at verification time. It cannot establish relevance or factual truth.
 
 2. At p=0.6 the expected fast cost is 9. With four credits review finds d1 for flush. With three credits the conservative policy abstains. At p=0.9 the predicted cost is 3 but lexical search actually misses. This single error exposes the danger of assumed calibration.
 
@@ -139,7 +139,7 @@
 
 [A08-Agent-Runtime](A08-Agent-Runtime.md)
 
-1. A ticket may commit just as the caller stops waiting. The agent runtime owns execution state even when the planner has no new decision.
+1. The executor enforces the upper bound independently of planner output. Every attempted action consumes budget, including timeouts.
 
 2. For ticket with b=5 and h=2 the balances are 2,1,0. Under down the trace records search, ticket, timeout, ticket, timeout. Status is unknown. If cancellation arrives between search and attempt, the trace ends at search and no row is written.
 
@@ -158,7 +158,7 @@
 
 [A09-Memory](A09-Memory.md)
 
-1. The word again has meaning only for a particular user at a particular time. Memory converts a prior observation into a future retrieval candidate.
+1. A pointer requires a fresh lookup and permits a new authorization decision. A copy can survive revocation and become stale.
 
 2. Store disk at second 7. With L=60 the cutoff is 67. A bare recall at 66 has one second left. Running again at 66 also writes back, moving the cutoff to 126. At 126 the strict comparison fails.
 
@@ -177,7 +177,7 @@
 
 [A10-Skills](A10-Skills.md)
 
-1. A reusable ticket recipe needs more authority than a lookup. A skill bundles a procedure with explicit input, permissions and a bounded execution policy.
+1. The contract declares the operation, accepted arguments, required grants, resource ceiling and terminal outcomes. Reject a request that cannot satisfy it before starting work.
 
 2. Ticket first reads and then writes. The union contains two scopes. A write-only principal lacks read, so the difference has size one and search never starts. With both grants the difference is empty and the skill permits at most two attempts.
 
@@ -196,7 +196,7 @@
 
 [A11-Application-Evaluation](A11-Application-Evaluation.md)
 
-1. A retriever gains three successes on a small fixture. Application evaluation asks whether the right evidence actually reached the final answer and how much uncertainty remains.
+1. Pairing fixes task difficulty across policies. Only discordant pairs supply directional evidence in a sign test.
 
 2. Four lexical hits at rank one give 4/7=0.5714 for both Recall@2 and nDCG@2. The unknown query is correctly refused. Expansion raises task success from 5/8 to 8/8. Five ties leave three wins, so p=2/8=0.25. Inspect the alias dictionary before claiming generalization.
 
@@ -215,7 +215,7 @@
 
 [A12-Application-Security](A12-Application-Security.md)
 
-1. A retrieved paragraph can suggest a document the user cannot read. Application security keeps data from acquiring execution authority.
+1. Filtering protects the search surface. Rechecking catches a model proposal outside the filtered set and can detect a permission change if the policy is live.
 
 2. For disk, d3 belongs to red and d4 lacks evidence. Both are rejected. d2 succeeds. Rates are 0/2 and 0/1. A deny-all policy still gets 0/2 on the first measure but fails 1/1 legitimate cases, giving aggregate error 1/3.
 
@@ -234,7 +234,7 @@
 
 [A13-Reliability](A13-Reliability.md)
 
-1. A timeout after a ticket insert looks identical to one before it. Reliability depends on making a repeated intent safe under ambiguous outcomes.
+1. The unique key limits committed ticket rows per tenant and intent key. It does not limit attempts, memory updates or effects executed by another service.
 
 2. For hypothetical q=0.2 expect 1.2 attempts and 0.04 unresolved probability. In the deterministic after fault the first attempt commits one row but loses its reply. The second sees the same key and returns success. Two attempts produce one ticket. With one attempt the caller sees unknown despite the row.
 

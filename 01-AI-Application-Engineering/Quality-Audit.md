@@ -31,3 +31,7 @@ Ten warmup passes, 100 measured passes over eight cases per policy. perf_counter
 ## Release boundary / 发布边界
 
 The delayed reply case can leave a committed ticket even on an unknown result. Reconcile before retrying. The lexical baseline misses flush, storage and purge. A nonempty wrong answer can still defeat adaptive fallback. Production evaluation needs independent intent groups, authenticated tools, a real model and calibrated costs, concurrent failure tests and explicit retention rules. 本地实验不覆盖真实模型、第三方框架对照、完整 MCP 兼容性、并发生产负载或云服务。下一阶段前应按目标场景另行冻结数据、权限、模型和预算。
+
+## Publication checks / 发布核验
+
+[Lesson and code revision](https://github.com/michaelwangyc/AI-Engineering-Roadmap/commit/5272106253cd2cbb546e95be8fe8c5d9d12e611a) · 26/26 GitHub lesson pages rendered the expected display formula as MathML in headless Chrome without renderer errors. All 13 pairs had identical fenced blocks. Local checks resolved 483 relative links across 33 Markdown files, replayed each example and checked numerical results. 公式显示检查与数值复算分开执行。未逐项验证外部参考资料的可用性。后续提交补充本记录及双语概念题解答，教材与实验代码不变。
