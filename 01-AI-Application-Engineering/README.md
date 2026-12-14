@@ -2,9 +2,9 @@
 
 [English](README.md) · [简体中文](README.CN.md)
 
-**[Course design](Course.md) · [A02.03 worked lesson](studio/Lesson.md)**
+**[Course design](Course.md) · [A01.01](A01/01-Relevance/README.md) · [A02.03 worked lesson](studio/Lesson.md)**
 
-60 lessons planned, one worked lesson available. The following readings, labs and audit cover the earlier edition.
+60 lessons planned, A01.01 ready for review and A02.03 available as a worked lesson. The following readings, labs and audit cover the earlier edition.
 
 ## Background reading
 

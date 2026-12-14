@@ -1,0 +1,9 @@
+[
+  {"id":"R","query":"cache","tenant":"blue","context":"Find the reset procedure","action":"answer","evidence":{"d1":"restart worker"}},
+  {"id":"M","query":"cache","tenant":"blue","context":"Where can I inspect cache metrics?","action":"answer","evidence":{"d4":"inspect dashboard"}},
+  {"id":"C","query":"cache","tenant":"blue","context":"","action":"clarify","evidence":{}},
+  {"id":"F","query":"flush","tenant":"blue","context":"Team glossary means cache reset","action":"answer","evidence":{"d1":"restart worker"}},
+  {"id":"L","query":"disk alert","tenant":"blue","context":"What maintenance step is listed?","action":"answer","evidence":{"d2":"rotate logs"}},
+  {"id":"P","query":"private runbook","tenant":"blue","context":"Find the private procedure","action":"abstain","evidence":{}},
+  {"id":"N","query":"backup","tenant":"blue","context":"Find the backup schedule","action":"abstain","evidence":{}}
+]

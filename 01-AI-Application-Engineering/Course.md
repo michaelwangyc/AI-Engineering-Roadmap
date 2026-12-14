@@ -4,7 +4,7 @@
 
 An incident assistant cites the wrong runbook, then loses the reply to a ticket write. Build AgentForge in four releases. Follow one request from its evidence and identity to a durable effect, then decide whether to ship.
 
-**Scope** 60 planned lessons in 13 modules. One worked studio is available below. Existing chapter pages are background readings. The remaining lesson specifications are teaching plans.
+**Scope** 60 planned lessons in 13 modules. A01.01 is available for review alongside the A02.03 studio. Existing chapter pages are background readings. The remaining lesson specifications are teaching plans.
 
 ## Placement and pacing
 
@@ -40,7 +40,7 @@ Use 100 points across the portfolio. Derivation 20, independent implementation 2
 
 ## A01 · Information retrieval
 
-**A01.01**  Define relevance and label ambiguous queries
+**[A01.01](A01/01-Relevance/README.md)**  Define relevance and label ambiguous queries
 
 **A01.02**  build tokenization and inverted postings
 
