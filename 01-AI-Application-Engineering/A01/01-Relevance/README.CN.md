@@ -31,7 +31,7 @@ x=(q,c,u,V),\qquad A_u(V)\subseteq D(V)
 ```
 
 ```math
-G(x)=\{d\in A_u(V)\mid \exists e\subseteq d,\ \operatorname{supports}(e,x)\}
+G(x)=\{d\in A_u(V)\mid \exists e\subseteq d,\ \mathrm{supports}(e,x)\}
 ```
 
 G 是需求已明确时可接受的标准来源集合（Gold Set）。从左往右读公式，先限定调用者能看什么，再寻找支持答案的原文。即使 d3 的字面匹配完美，也不能返回给蓝组。如果一道题要合并两份文档才能回答，就需要另一种标注结构，例如记录哪些文档对联合起来才充分。否则检索系统只找回一半证据也可能得满分。

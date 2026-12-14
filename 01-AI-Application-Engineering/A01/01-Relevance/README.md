@@ -31,7 +31,7 @@ x=(q,c,u,V),\qquad A_u(V)\subseteq D(V)
 ```
 
 ```math
-G(x)=\{d\in A_u(V)\mid \exists e\subseteq d,\ \operatorname{supports}(e,x)\}
+G(x)=\{d\in A_u(V)\mid \exists e\subseteq d,\ \mathrm{supports}(e,x)\}
 ```
 
 G is the **gold set** of acceptable source documents for a resolved need. Read the expression from left to right. First restrict what the caller can see. Then look for a supporting passage. A blue user cannot receive d3 even if its words match perfectly. A passage requiring two documents would need a different label structure, for example a set of jointly sufficient pairs. Otherwise a retrieval system could receive full credit for half an answer.
