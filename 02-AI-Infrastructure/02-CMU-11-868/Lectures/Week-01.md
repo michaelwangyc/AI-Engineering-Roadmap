@@ -7,6 +7,9 @@ LLM 系统概述与 GPU 编程 · 08/24–08/28, 2026
 > Independent study notes organized by the official syllabus, not CMU lecture transcripts or official slides. The source material remains authoritative.
 
 ### 8/24 — LLM systems introduction
+
+**Detailed lecture notes:** [Lecture 01 — Introduction to LLM (中文详细笔记)](Lecture-01-Notes.md)
+
 Model execution is a chain from tokenization to embedding, repeated Transformer blocks, output projection and token selection. Training additionally saves or recomputes activations, propagates gradients and updates weights. The hardware challenge is that compute, memory capacity, memory bandwidth and communication all impose different limits.
 
 For a dense model with P parameters stored at b bytes each, weights alone occupy Pb bytes. A 7B FP16 model therefore needs about 14 GB (decimal), before KV cache and runtime buffers. A first-order training cost estimate for a dense decoder is roughly 6PT FLOPs for T training tokens, assuming dense matrix multiply dominates; attention and other overhead alter that estimate.
